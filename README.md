@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.1.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.2.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.1.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.1.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.2.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.2.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -532,7 +532,7 @@ inte använder ramen rätt.
 | `ExpandableContent` | Det som fälls ut: fjädrar fram (`defaultSpatialSpec`) och fälls snabbt ihop (`fastSpatialSpec`); `visible`, `modifier` | Flyttad från Dagboken (#46) |
 | `ExampleChips` | Exempel att trycka in i ett fält; `label` är `@Composable` som i `ChoiceChips` och `ChoiceGrid` | – |
 | `ExpandButton` | Chevronknappen för något som fälls ut utan titelrad: `AppIconButton` med chevronen som fjädrar ett halvt varv, "Fäll ut"/"Fäll ihop" och läget som `stateDescription` (som `CollapsibleHeader`) | Flyttad från Dagbokens postkort (#76) |
-| `Foldout` | Hopfällbar sektion: hela titelraden växlar (`CollapsibleHeader`), `summary` under titeln i stängt läge, `trailing` (egen kontroll före chevronen, växlar inte), `header` (ersätter titeln), `contentSpacing`. `delete: DeleteAction?` (3.9.0, #118): Radera sist i det utfällda efter radens knappar i `actions`, svep åt vänster och `DeleteConfirmDialog`; raden ska stå på ett `AppCard`. Utan `expanded`/`onToggle` håller den läget själv (`initiallyExpanded`, sparat vid rotation) och kör `onExpand` när den fälls ut; `tintedWhenOpen` (hela den öppna delen på en tonad yta med radens hörn: `rowTint` ljust, `surfaceVariant` mörkt; standard av) | Flyttad från Dagboken (#46) |
+| `Foldout` | Hopfällbar sektion: hela titelraden växlar (`CollapsibleHeader`), `summary` under titeln i stängt läge, `trailing` (egen kontroll före chevronen, växlar inte), `header` (ersätter titeln), `contentSpacing`. `delete: DeleteAction?` (3.9.0, #118): Radera sist i det utfällda efter radens knappar i `actions`, svep åt vänster och `DeleteConfirmDialog`; raden ska stå på ett `AppCard`. Utan `expanded`/`onToggle` håller den läget själv (`initiallyExpanded`, sparat vid rotation) och kör `onExpand` när den fälls ut; `tintedWhenOpen` (hela den öppna delen på en tonad yta med radens hörn: `rowTint` ljust, `surfaceVariant` mörkt; standard av); `inTintedFoldout` (5.2.0, Husjakt #543: en raderbar rad i en tonad utfällning ligger stängd platt på den tonade ytan och öppen på kortets yta; standard av = kortets yta) | Flyttad från Dagboken (#46) |
 | `FavoriteMark` | Den lilla fyllda stjärnan i `primary` efter titeln på en stjärnmärkt post; läses "Favorit" | Flyttad från Dagboken (#57) |
 | `FavoriteStar` | Stjärnan som markerar `name` som favorit: ikonknapp, ifylld när `favorite`, läses "Markera X som favorit"/"Ta bort X som favorit" med läget "Favorit"/"Inte favorit". `favoriteMenuItem(name, favorite, onToggle)` ger samma text och stjärna som menyrad (`AppMenuItem`) | Flyttad från Dagboken (#57), med ikonerna `ic_star`/`ic_star_filled` |
 | `FieldError` | Felraden under ett fält | – |
@@ -644,6 +644,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.2.0 | Utfälld rad i utfälld rad (Husjakt #543, variant A): `Foldout(delete, inTintedFoldout = true)` – en raderbar rad i en tonad utfällning ligger stängd på den tonade ytan, som en vanlig listrad, och den öppna raden får kortets yta, så att det syns vilken som är öppen. Standard av, så inget ändrar utseende. Ny skärmdump `Foldout_inre` |
 | 5.1.0 | Pluppen på avataren betyder inloggad och ansluten (Mats 2026-11-27): `AccountAvatar(online = false)` ger en grå ihålig ring (`colorScheme.outline`, ytan syns i mitten) i stället för ingen plupp, och `AccountMenuAvatar` visar plupp eller ring bara när `account` är satt – utloggad är det personikonen utan plupp och utan anslutningsläge för TalkBack. Omtagna skärmdumpar: avatarens lägen och foto |
 | 5.0.0 | **Brytande:** `ExtendedColors.online` är borttagen. Pluppen på `AccountAvatar(online = true)` är samma gröna i alla appar, `OnlineColor` i `ui-theme` (#1E8E3E på ljus yta, #6DD58C på mörk), i stället för appens färg eller `primary` (Mats 2026-11-27). Bibliotekets enda egna färg (undantag i `ui-allowlist.txt`); den står också i `tokens.json` (`color.onlineLight`/`onlineDark`) för web-ui. **Appen måste** ta bort `online = …` ur sina `ExtendedColors` (ReseApoteket och Dagboken). Omtagna skärmdumpar: avataren med pluppen |
 | 4.0.0 | **Brytande:** `AppButton`:s standardvariant är `Secondary` (tonad) i stället för `Primary` (Mats beslut 2026-11-24, #128; skill `android:designregler`, D-3). **Appen måste** sätta `variant = ButtonVariant.Primary` på den knapp som ska vara vyns primära – annars blir den tonad. Ny semantik `PrimaryAction` på fyllda knappar (`Primary`, `Destructive`) och huvudknappen i `AppFloatingToolbar`; nytt prov `assertSinglePrimaryAction()` i `ui-testing`, som körs i varje läge i list-, redigerings- och detaljkontrakten (en skärm med två fyllda knappar eller FAB plus fylld knapp fäller nu kontraktet). Bibliotekets egna knappar behåller sitt utseende (`Primary` uttryckligen i ramarna, inloggningen, stegaren och `NoticeBanner`), utom Hämta i `AboutCard`, som blir tonad. `EmptyAction.variant` är fortfarande `Primary`. Omtagen skärmdump: `AboutCard_ny_version` |
