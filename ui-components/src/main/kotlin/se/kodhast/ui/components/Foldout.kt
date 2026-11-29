@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +49,11 @@ import se.kodhast.ui.theme.Tone
  * begär samma radering ([SwipeToDelete]: raden fjädrar tillbaka), och båda vägarna frågar i [DeleteConfirmDialog]
  * innan något raderas. Raden ligger då på kortets yta, så att svepets bakgrund bara syns där raden dragits undan –
  * den ska stå på ett [AppCard]. Långtryck raderar aldrig. Standard `null` = som förut, utan svep och knapp.
+ *
+ * **En raderbar rad i en tonad utfällning** (Husjakt #543, variant A): med [inTintedFoldout] ligger raden i stängt läge
+ * på den tonade ytan, så att raderna står platt i den öppna sektionen som vanliga listrader, och den öppna raden får
+ * kortets yta, så att det syns vilken som är öppen. Innehållet dras in lika mycket i båda lägena. Gäller bara med
+ * [delete], och ersätter då [tintedWhenOpen]. Standard `false` = kortets yta i båda lägena, som förut.
  */
 @Composable
 fun Foldout(
@@ -62,6 +68,7 @@ fun Foldout(
     tintedWhenOpen: Boolean = false,
     actions: (@Composable RowScope.() -> Unit)? = null,
     delete: DeleteAction? = null,
+    inTintedFoldout: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     if (delete == null) {
@@ -70,8 +77,9 @@ fun Foldout(
     }
     SwipeToDelete(delete, modifier, shape = AppTheme.shapes.row) { requestDelete ->
         // Ogenomskinlig, så att svepets bakgrund bara syns där raden dragits undan.
-        Box(Modifier.clip(AppTheme.shapes.row).background(AppTheme.extendedColors.card)) {
-            FoldoutBody(title, expanded, onToggle, trailing, summary, header, contentSpacing, tintedWhenOpen, actions, requestDelete, content = content)
+        val surface = if (inTintedFoldout) Modifier.nestedSurface(expanded) else Modifier.background(AppTheme.extendedColors.card)
+        Box(Modifier.clip(AppTheme.shapes.row).then(surface)) {
+            FoldoutBody(title, expanded, onToggle, trailing, summary, header, contentSpacing, tintedWhenOpen && !inTintedFoldout, actions, requestDelete, content = content)
         }
     }
 }
@@ -163,10 +171,28 @@ private fun FoldoutActions(actions: (@Composable RowScope.() -> Unit)?, onDelete
 /** Den tonade ytan bakom en öppen [Foldout]; tonar in och ut med läget. Innehållet dras in lika mycket i båda lägena. */
 @Composable
 private fun Modifier.openTint(expanded: Boolean): Modifier {
-    val colors = MaterialTheme.colorScheme
-    val tint = if (colors.background.luminance() < DARK_LUMINANCE) colors.surfaceVariant else AppTheme.extendedColors.rowTint
-    val color by animateColorAsState(if (expanded) tint else tint.copy(alpha = 0f), MaterialTheme.motionScheme.defaultEffectsSpec(), label = "utfälld yta")
+    val tint = openTintColor()
+    return surfaceFor(expanded, open = tint, closed = tint.copy(alpha = 0f), label = "utfälld yta")
+}
+
+/**
+ * Ytan bakom en raderbar rad i en tonad utfällning: den tonade ytan stängd (raden smälter in, ogenomskinlig så att svepets
+ * bakgrund bara syns där raden dragits undan) och kortets yta öppen.
+ */
+@Composable
+private fun Modifier.nestedSurface(expanded: Boolean): Modifier = surfaceFor(expanded, open = AppTheme.extendedColors.card, closed = openTintColor(), label = "öppen rad i utfällning")
+
+@Composable
+private fun Modifier.surfaceFor(expanded: Boolean, open: Color, closed: Color, label: String): Modifier {
+    val color by animateColorAsState(if (expanded) open else closed, MaterialTheme.motionScheme.defaultEffectsSpec(), label = label)
     return background(color, AppTheme.shapes.row).padding(horizontal = Spacing.s)
+}
+
+/** Den tonade ytans färg: radtonen (`rowTint`) i ljust läge, den starkare `surfaceVariant` i mörkt. */
+@Composable
+private fun openTintColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.background.luminance() < DARK_LUMINANCE) colors.surfaceVariant else AppTheme.extendedColors.rowTint
 }
 
 /** Under den här ljusheten räknas temat som mörkt. */

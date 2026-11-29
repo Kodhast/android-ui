@@ -147,6 +147,34 @@ class FoldoutBehaviorTest {
     }
 
     @Test
+    fun `raderbar rad i en tonad utfällning ligger på den tonade ytan stängd och på kortets yta öppen`() {
+        var expanded by mutableStateOf(false)
+        var tint = Color.Unspecified
+        var card = Color.Unspecified
+        rule.setContent {
+            TestTheme {
+                tint = AppTheme.extendedColors.rowTint
+                card = AppTheme.extendedColors.card
+                Box(Modifier.background(card)) {
+                    Foldout(
+                        "Ring mäklaren",
+                        expanded,
+                        { expanded = !expanded },
+                        delete = DeleteAction("Radera uppgift?", "–") {},
+                        inTintedFoldout = true
+                    ) { Text("Om visningen") }
+                }
+            }
+        }
+        fun edge() = rule.onRoot().captureToImage().toPixelMap().let { it[it.width - 2, it.height / 2] }
+        rule.waitForIdle()
+        assertEquals(tint, edge())
+        expanded = true
+        rule.waitForIdle()
+        assertEquals(card, edge())
+    }
+
+    @Test
     fun `Radera står sist i det utfällda, efter radens knappar, och frågar innan något raderas`() {
         var deleted = 0
         var followed = 0
