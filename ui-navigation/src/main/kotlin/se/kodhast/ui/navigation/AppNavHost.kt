@@ -26,6 +26,7 @@ import androidx.navigation3.ui.NavDisplay
 import se.kodhast.ui.common.SyncUiState
 import se.kodhast.ui.components.AppFloatingToolbar
 import se.kodhast.ui.components.AppSnackbarHost
+import se.kodhast.ui.components.AppUpdateSnackbar
 import se.kodhast.ui.components.ErrorSnackbar
 import se.kodhast.ui.components.FloatingToolbarClearance
 import se.kodhast.ui.components.LocalBottomClearance
@@ -45,7 +46,8 @@ import se.kodhast.ui.theme.Spacing
  *
  * [sync] får prickarna i flikarnas sidhuvud att hoppa medan ändringar väntar och ger meddelandet
  * om en nekad skrivning, i appens gemensamma meddelandeyta ovanför verktygsraden; [onSyncErrorShown]
- * anropas när det visats, så att ViewModeln släpper felet. [account] står längst till höger i
+ * anropas när det visats, så att ViewModeln släpper felet. Finns en ny version (`LocalAppUpdate`) står
+ * "Ny version X finns · Hämta" där en gång per version ([AppUpdateSnackbar]). [account] står längst till höger i
  * flikarnas sidhuvud. Systemets tillbaka stänger översta skärmen och ger den till [onPopped]; i
  * första flikens rot tar ramen inte tillbaka, så systemet stänger appen som vanligt.
  */
@@ -65,6 +67,7 @@ fun <K : NavKey> AppNavHost(
     val clearance = if (backStack.atTopLevel) FloatingToolbarClearance else NoBottomClearance
     val messages = remember { SnackbarHostState() }
     ErrorSnackbar(sync.writeError, messages, R.string.sync_write_rejected, duration = SnackbarDuration.Long, onShown = onSyncErrorShown)
+    AppUpdateSnackbar(messages)
     Box(modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalBottomClearance provides clearance, LocalTopBarSyncing provides sync.pending, LocalTopBarAccount provides account) {
             NavDisplay(

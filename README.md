@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.5.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.6.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.5.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.5.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.6.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.6.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -501,7 +501,7 @@ inte använder ramen rätt.
 | `AppDivider` | Avdelare mellan rader i ett kort | – |
 | `AppFilterChip` | Filterchip; `icon`, `onLongClick`, `value` (värde efter etiketten), `emphasized` (det aktiva bland flera valda), `pending` (`ChipPending`: väntande läge, tonat med streckad kant, ikon och tilläggstext) | `chipColors()` är publik för egna chips |
 | `AppFloatingToolbar` | Toppnivånavigeringen: flytande flikar; `action` (`ToolbarAction`, huvudknapp i `secondary` till höger – Dagboken; med `menu: List<AppMenuItem>` fäller knappen ut en meny och läses "Hopfälld"/"Utfälld" – Fonders plusknapp), `style: ToolbarStyle`, `actionMenu: ActionMenuStyle` och `actionColor: ActionColor` (huvudknappens färg, `Secondary` eller `Tertiary`; standard ur `AppBrandStyle`; se Sidfoten), `ToolbarItem.badgeCount` (märke med antal i `secondary` på en ovald flik, läses "Beslut, 3 nya" – Fonder). `LocalBottomClearance`, `FloatingToolbarClearance`, `NoBottomClearance` | – |
-| `AppUpdateNotice` / `LocalAppUpdate` / `rememberAppUpdate` | Ny version finns (#125): `rememberAppUpdate(UpdateChecker(owner, repo, BuildConfig.VERSION_NAME))` frågar GitHubs `releases/latest` vid start och i förgrunden (högst en gång i timmen; `null` = debug, frågar aldrig). Appen sätter `LocalAppUpdate provides AppUpdateNotice(update, onOpen = Om-vyn)` runt `AppNavHost`; då får `AppHeader` en prick efter versionen (namnet öppnar Om-vyn), Om-raden i `AccountMenu` undertexten och `AboutCard` Hämta. `UpdateChecker`, `AppUpdate` och `isNewerVersion` ligger i `ui-common` | Ny (#125) |
+| `AppUpdateNotice` / `LocalAppUpdate` / `rememberAppUpdate` | Ny version finns (#125): `rememberAppUpdate(UpdateChecker(owner, repo, BuildConfig.VERSION_NAME))` frågar GitHubs `releases/latest` vid start och i förgrunden (högst en gång i timmen; `null` = debug, frågar aldrig). Appen sätter `LocalAppUpdate provides AppUpdateNotice(update, onOpen = Om-vyn)` runt `AppNavHost`; då får `AppHeader` en prick efter versionen (namnet öppnar Om-vyn), Om-raden i `AccountMenu` undertexten, `AboutCard` Hämta och `AppNavHost` snackbaren "Ny version X finns · Hämta" en gång per version (`AppUpdateSnackbar`, #142). `UpdateChecker`, `AppUpdate` och `isNewerVersion` ligger i `ui-common` | Ny (#125) |
 | `AppHeader` | Kodhäst-sidhuvudet på en flik (se Sidhuvudet): `title`, `scrollBehavior`, `subtitle`, `syncing` (`LocalTopBarSyncing`), `identity` (`LocalAppIdentity`, med valfri `version`), `update` (`LocalAppUpdate`: prick efter versionen, namnet öppnar Om-vyn), `status`, `account` (`LocalTopBarAccount`), `actions`, `titleModifier`; taggen `APP_HEADER_TAG` | Ny (#42); ramarnas flikläge med `LocalAppIdentity` |
 | `AppIconButton` | Ikonknapp, minst 48 dp, alltid `contentDescription`; `tone` (platta och ikon för Tonal, ikonen för Plain; standard Material-färgerna) | – |
 | `AppLoading` | Expressive laddningsindikator mitt på ytan; med `AppBrandStyle(dotLoading = true)` Kodhästs två prickar som hoppar | – |
@@ -597,6 +597,7 @@ inte använder ramen rätt.
 | `TimePickerPopup` | Tidsväljaren som dialog: två rullhjul (timme, minut, 24 timmar) med OK och Avbryt | – |
 | `UnknownValueNotice` | I stället för ett värde som appversionen inte känner till (t.ex. en typ som en nyare version sparat); `text`, standard "Det här kan inte visas i den här versionen. Uppdatera appen för att ändra." | Flyttad från ReseApoteket (#75) |
 | `UpdateRequiredScreen` | "Uppdatera appen": `message`, `note`, knappen "Hämta senaste versionen" som öppnar `releasesUrl` | Flyttad från ReseApoteket och Dagboken (#53) |
+| `AppUpdateSnackbar` | "Ny version X finns · Hämta" en gång per ny version (#142, som webbens "Ladda om"); Hämta som `AboutCard`s. Visas av `AppNavHost` när `LocalAppUpdate` är satt; `update`, `onDownload` | – |
 | `UndoSnackbar` | "Arkiverad – Ångra" för `UndoRequest`; `format`, `onRequestDismissed` | – |
 | `ValueRow` | Etikett till vänster, värde till höger med tabulära siffror: `value` (`String` eller `AnnotatedString` med egna färger), `supportingLabel`/`supportingValue` (dämpade rader under), `valueColor` eller `valueTone`, `muted` (hela raden dämpad), `valueMuted` (bara värdet, t.ex. "Hämtar …"), `valueStyle` (standard `typography.body`). Läses som en enhet; en lång etikett klipps efter två rader så att värdet syns | Fonders `PeriodRow` utan domänen (#85): kr/%-formateringen och vinst/förlust-färgen stannar i Fonder |
 | `ValueTile` | Ett beräknat värde i en tonad ruta: `label`, `value` i stor stil, `supporting` (förklaringen), `tone` (standard `Tone.Primary`); läses som en enhet och upp igen när värdet ändras | ReseApotekets `PackingPreview` (#75), som skickar `Tone.Blue` |
@@ -663,6 +664,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.6.0 | Ny version som snackbar (#142, Mats 2026-12-01): `AppUpdateSnackbar` visar "Ny version X finns · Hämta" en gång per version (lång tid, Hämta öppnar APK:n som `AboutCard`), och `AppNavHost` visar den när appen satt `LocalAppUpdate` – apparna får den utan egen kod. Ny skärmdump `AppUpdateSnackbar_ny_version` |
 | 5.5.0 | Den gemensamma röstknappen (#138; mockupen K1 godkänd 2026-12-01 "Kör på k1"): nya `VoteButton`, `VoteMark`, `Vote`, `VoteLabels` och `VoteColors`; nya frivilliga toner `Tone.Positive` och `Tone.Negative` och formen `AppShapes.voteTile` (25 %, `"25%"` i `tokens.json`) i `ui-theme` (utan dem positiv i primärtonen och negativ i `errorContainer`); Kodhästs egna ikoner `ic_vote_none`, `ic_vote_up`, `ic_vote_neutral`, `ic_vote_down` i `icons/kodhast/`, genererade av `IconsTest` som Lucides (fyllda delar med `fill="currentColor"`) och i `icons.svg`. Omtagen `IconCatalog_alla` (de fyra nya ikonerna); nya `VoteButton_lagen`, `VoteButton_meny`, `VoteButton_egna_farger`, `VoteMark_lagen` |
 | 5.4.0 | Ikonernas rörelser (#136, del 2 av #134; mockupen godkänd 2026-12-01: Diskret, papperskorg B), svar på något användaren gjort och stilla med "Ta bort animationer": plusset i FAB-menyn vrids till ett kryss när menyn öppnas; `SwitchRow(icon)` (ny parameter) – ikonen ringer en gång när växeln slås på; `FavoriteStar` studsar när den blir favorit; `SwipeToDelete` – förbi gränsen blir bakgrunden helröd och papperskorgen växer och skakar (`SwipeBackground(armed, armedColors)`, nya parametrar); dra-ned med `dotLoading` visar uppdatera-ikonen som vrids med dragningen och snurrar under uppdateringen, i stället för prickarna (sidhuvudets prickar oförändrade). Omtagna `AppFloatingToolbar_fabmeny*` (krysset är plusset vridet, lite mindre) och `AppPullToRefresh_prickar`; nya `SwitchRow_ikon` och `SwipeBackground_radera_gransen` |
 | 5.3.0 | Alla appars ikoner i en uppsättning (#134, Mats ok på mockupen 2026-12-01): Lucides linjeikoner, genererade av `IconsTest` ur `icons/lucide/` till `res/drawable` och `icons.svg` (för web-ui). De 27 befintliga ritas om ur Lucides original (små skillnader, t.ex. papperskorgen, kalendern och paketet; avsiktligt – samma grund i alla appar), och 44 nya kommer från apparnas egna kopior (`bell`, `pill`, `trend`, `settings`, `receipt` …), så att apparna kan ta bort sina. `IconCatalog` och `libraryIcons` för galleriets nya sida Ikoner. Omtagna skärmdumpar där ikonerna syns; ny `IconCatalog_alla` |

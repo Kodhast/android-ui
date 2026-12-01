@@ -54,6 +54,11 @@ class MessageScreenshotTest {
         UndoSnackbar(UndoRequest("1", "Solkräm"), host, onUndo = {}, onDismissed = {})
     }
 
+    @Test
+    fun `AppUpdateSnackbar - ny version med Hämta`() = capture("AppUpdateSnackbar_ny_version") { host ->
+        AppUpdateSnackbar(host, se.kodhast.ui.common.AppUpdate("0.20.0", "https://example.com/app.apk"), onDownload = {})
+    }
+
     private companion object {
         /** Inne i bild, långt före meddelandets fyra (ångra: fem) sekunder – också i den andra bilden. */
         const val SHOWN_MILLIS = 600L
