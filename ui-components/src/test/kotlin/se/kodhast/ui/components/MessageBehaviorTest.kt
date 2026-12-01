@@ -148,6 +148,36 @@ class MessageBehaviorTest {
         assertEquals(1, dismissed)
     }
 
+    @Test
+    fun `en ny version visas en gång med numret, och Hämta hämtar den`() {
+        var update by mutableStateOf<se.kodhast.ui.common.AppUpdate?>(null)
+        val downloaded = mutableListOf<String>()
+        show { host -> AppUpdateSnackbar(host, update, onDownload = { downloaded += it.version }) }
+        rule.onNodeWithText("Ny version 0.20.0 finns").assertDoesNotExist()
+        change { update = se.kodhast.ui.common.AppUpdate("0.20.0", "https://example.com/a.apk") }
+        settle(SHOW_MILLIS)
+        rule.onNodeWithText("Ny version 0.20.0 finns").assertExists()
+        rule.onNodeWithText("Hämta").performClick()
+        settle(SHOW_MILLIS)
+        assertEquals(listOf("0.20.0"), downloaded)
+        rule.onNodeWithText("Ny version 0.20.0 finns").assertDoesNotExist()
+        // Samma version igen (t.ex. en ny fråga efter en timme) visas inte igen; en nyare gör det.
+        change { update = null }
+        settle(SHOW_MILLIS)
+        change { update = se.kodhast.ui.common.AppUpdate("0.20.0", "https://example.com/a.apk") }
+        settle(SHOW_MILLIS)
+        rule.onNodeWithText("Ny version 0.20.0 finns").assertDoesNotExist()
+        change { update = se.kodhast.ui.common.AppUpdate("0.21.0", "https://example.com/b.apk") }
+        settle(SHOW_MILLIS)
+        rule.onNodeWithText("Ny version 0.21.0 finns").assertExists()
+    }
+
+    @Test
+    fun `utan ny version visas inget`() {
+        show { host -> AppUpdateSnackbar(host, update = null) }
+        rule.onNodeWithText("Hämta").assertDoesNotExist()
+    }
+
     private companion object {
         const val FRAME_MILLIS = 16L
 
@@ -156,5 +186,8 @@ class MessageBehaviorTest {
 
         /** `SnackbarDuration.Short` är 4 s; lite marginal för animationen. */
         const val SHORT_SNACKBAR_MILLIS = 5_000L
+
+        /** Några bildrutor: en ändring komponeras, effekten startar och meddelandet kommer in. */
+        const val SHOW_MILLIS = 300L
     }
 }

@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.serialization.Serializable
+import se.kodhast.ui.common.AppUpdate
 import se.kodhast.ui.common.AuthGate
 import se.kodhast.ui.common.DetailUiState
 import se.kodhast.ui.common.EditorEvents
@@ -71,6 +72,7 @@ import se.kodhast.ui.components.AppSegmentedChoice
 import se.kodhast.ui.components.AppSnackbarHost
 import se.kodhast.ui.components.AppTextField
 import se.kodhast.ui.components.AppTopBar
+import se.kodhast.ui.components.AppUpdateSnackbar
 import se.kodhast.ui.components.ArchiveEvent
 import se.kodhast.ui.components.AuthGateHost
 import se.kodhast.ui.components.BrandMark
@@ -588,6 +590,8 @@ private fun Overlays() {
     var waiting by remember { mutableStateOf(false) }
     var celebrate by remember { mutableStateOf(false) }
     var archived by remember { mutableStateOf<UndoRequest?>(null) }
+    var update by remember { mutableStateOf<AppUpdate?>(null) }
+    var updates by remember { mutableIntStateOf(0) }
     var message by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<UiError?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -606,10 +610,12 @@ private fun Overlays() {
         AppButton("Meddelande", { message = "Sparat" }, variant = ButtonVariant.Text)
         AppButton("Fel", { error = offlineError() }, variant = ButtonVariant.Text)
         AppButton("Arkivera Solkräm", { archived = UndoRequest("solkram", "Solkräm") }, variant = ButtonVariant.Text)
+        AppButton("Ny version", { update = AppUpdate("9.9.${'$'}{++updates}", "https://github.com/Kodhast") }, variant = ButtonVariant.Text)
     }
     UndoSnackbar(archived, snackbar, onUndo = { archived = null }, onDismissed = { archived = null })
     MessageSnackbar(message, snackbar) { message = null }
     ErrorSnackbar(error, snackbar) { error = null }
+    AppUpdateSnackbar(snackbar, update, onDownload = { update = null })
     if (waiting) {
         // Väntedialogen går inte att stänga; i galleriet försvinner den av sig själv.
         LaunchedEffect(Unit) {
