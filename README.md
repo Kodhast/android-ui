@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.2.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.3.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.2.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.2.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.3.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.3.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -143,6 +143,17 @@ fun ReseApoteketTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Comp
 mått. `TokensJsonTest` (i `ui-components`, som når sidhuvudets interna mått) fäller bygget när filen inte stämmer med koden. Skriv om
 den med `UPDATE_TOKENS=1 ./gradlew :ui-components:testDebugUnitTest --tests '*TokensJsonTest'` och checka in den. Ändrar PR:en bara
 filen och testet höjs inte versionen.
+
+### Ikonerna – en uppsättning för alla appar
+
+Alla appars ikoner kommer från biblioteket (#134): Lucides linjeikoner (ISC, `icons/lucide/LICENSE`), 24 dp, linje 2, rundade
+ändar. Källan är listan `IconsTest.ICONS` (bibliotekets namn → Lucide-ikonen) och Lucides original i `icons/lucide/`. Ur dem
+skriver `IconsTest` (i `ui-components`) `res/drawable/ic_<namn>.xml` och `icons.svg` i roten – en sprite med en `<symbol>` per
+ikon (`_` blir `-` i id:t) för Kodhast/web-ui – och fäller bygget när någon fil inte stämmer eller när en ikon i `res/drawable`
+inte kommer från listan. Ny ikon: kopiera Lucides SVG (samma version) till `icons/lucide/`, lägg en rad i `ICONS` och kör
+`UPDATE_ICONS=1 ./gradlew :ui-components:testDebugUnitTest --tests '*IconsTest'`. Två namn får peka på samma Lucide-ikon, så att en
+app behåller sitt namn när den tar bort sin kopia. En app använder `se.kodhast.ui.components.R.drawable.ic_<namn>`; bara ikoner som
+hör till appens domän (eller saknas i Lucide) ligger kvar i appen. Galleriet visar alla på sidan Ikoner (`IconCatalog`).
 
 ## ui-common
 
@@ -537,6 +548,7 @@ inte använder ramen rätt.
 | `FavoriteStar` | Stjärnan som markerar `name` som favorit: ikonknapp, ifylld när `favorite`, läses "Markera X som favorit"/"Ta bort X som favorit" med läget "Favorit"/"Inte favorit". `favoriteMenuItem(name, favorite, onToggle)` ger samma text och stjärna som menyrad (`AppMenuItem`) | Flyttad från Dagboken (#57), med ikonerna `ic_star`/`ic_star_filled` |
 | `FieldError` | Felraden under ett fält | – |
 | `GroupLabel` | Etikett över en grupp | – |
+| `IconCatalog` | Alla bibliotekets ikoner (`libraryIcons`) i ett rutnät med namnet under – galleriets ikonsida | – |
 | `InfoPill` | Pill med ton; `trailingIcon`, `role`, `onClickLabel`, `colors`, `shape` (standard `AppTheme.shapes.pill`), `contentDescription` | Fonder: `shape = AppTheme.shapes.smallTile`, egna toner för Tertiary/Neutral |
 | `ItemRow` | Den enda listraden: `leading`, `trailing`, `tinted`, `done`, `accent`, `navigates`, `inactive`, `below`, `titleHighlight`, `icon`, `belowAlignsWithTitle`, `overline` (ovanför titeln), `titleStyle` (standard `itemTitle`). Kapad titel: långtryck visar hela titeln och undertexten i en bubbla | Dagbokens `icon`, `belowAlignsWithTitle`; bubblan nu även i Dagboken. Avståndet titel–undertext: `LocalItemRowTextGap` (standard 2 dp; Dagboken `Spacing.xs`) |
 | `ItemRowText` | Listradens titel och undertext, för appens egna kort | Dagbokens `RowText` |
@@ -644,6 +656,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.3.0 | Alla appars ikoner i en uppsättning (#134, Mats ok på mockupen 2026-12-01): Lucides linjeikoner, genererade av `IconsTest` ur `icons/lucide/` till `res/drawable` och `icons.svg` (för web-ui). De 27 befintliga ritas om ur Lucides original (små skillnader, t.ex. papperskorgen, kalendern och paketet; avsiktligt – samma grund i alla appar), och 44 nya kommer från apparnas egna kopior (`bell`, `pill`, `trend`, `settings`, `receipt` …), så att apparna kan ta bort sina. `IconCatalog` och `libraryIcons` för galleriets nya sida Ikoner. Omtagna skärmdumpar där ikonerna syns; ny `IconCatalog_alla` |
 | 5.2.0 | Utfälld rad i utfälld rad (Husjakt #543, variant A): `Foldout(delete, inTintedFoldout = true)` – en raderbar rad i en tonad utfällning ligger stängd på den tonade ytan, som en vanlig listrad, och den öppna raden får kortets yta, så att det syns vilken som är öppen. Standard av, så inget ändrar utseende. Ny skärmdump `Foldout_inre` |
 | 5.1.0 | Pluppen på avataren betyder inloggad och ansluten (Mats 2026-11-27): `AccountAvatar(online = false)` ger en grå ihålig ring (`colorScheme.outline`, ytan syns i mitten) i stället för ingen plupp, och `AccountMenuAvatar` visar plupp eller ring bara när `account` är satt – utloggad är det personikonen utan plupp och utan anslutningsläge för TalkBack. Omtagna skärmdumpar: avatarens lägen och foto |
 | 5.0.0 | **Brytande:** `ExtendedColors.online` är borttagen. Pluppen på `AccountAvatar(online = true)` är samma gröna i alla appar, `OnlineColor` i `ui-theme` (#1E8E3E på ljus yta, #6DD58C på mörk), i stället för appens färg eller `primary` (Mats 2026-11-27). Bibliotekets enda egna färg (undantag i `ui-allowlist.txt`); den står också i `tokens.json` (`color.onlineLight`/`onlineDark`) för web-ui. **Appen måste** ta bort `online = …` ur sina `ExtendedColors` (ReseApoteket och Dagboken). Omtagna skärmdumpar: avataren med pluppen |

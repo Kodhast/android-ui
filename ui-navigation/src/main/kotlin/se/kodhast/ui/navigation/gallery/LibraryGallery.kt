@@ -111,6 +111,7 @@ import se.kodhast.ui.components.FieldError
 import se.kodhast.ui.components.Foldout
 import se.kodhast.ui.components.GroupLabel
 import se.kodhast.ui.components.IconButtonVariant
+import se.kodhast.ui.components.IconCatalog
 import se.kodhast.ui.components.InfoPill
 import se.kodhast.ui.components.ItemRow
 import se.kodhast.ui.components.ItemRowText
@@ -184,7 +185,8 @@ internal fun librarySections(): List<GallerySection> = listOf(
     GallerySection("Framsteg, laddning och navigering") { Progress() },
     GallerySection("Dialog, sheet, meddelanden") { Overlays() },
     GallerySection("Inloggning") { SignIn() },
-    GallerySection("Ramar") { Frames() }
+    GallerySection("Ramar") { Frames() },
+    GallerySection("Ikoner") { IconCatalog() }
 )
 
 @Composable
