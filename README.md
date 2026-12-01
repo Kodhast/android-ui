@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.3.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.4.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.3.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.3.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.4.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.4.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -224,7 +224,7 @@ EntityDetailScreen(state: DetailUiState<T>, header: ((T) -> DetailHeader)?, onBa
 | Hopfällt läge utifrån | `ListGroup.fold: GroupFold(expanded, onToggle)` – appen håller läget (t.ex. under appsessionen); `collapsible = true` utan `fold` som förut (listan håller läget, börjar hopfälld) | packlistan | som förut |
 | Grupper som alltid visas | `groups: List<ListGroup>` – först, i ordning, också utan rader (`ListGroup.emptyText`); en tom lista visar grupperna med `empty` som kort överst (standard inga = som förut) | packlistan | – |
 | ⋮-meny | `menu: List<AppMenuItem>`; "Visa arkiverade" läggs sist i samma meny, med egen text och ikon via `ListArchive.showLabel`/`hideLabel`/`toggleIcon` | Räkna om, Dölj packade, Visa dolda (N)/Göm dolda | – |
-| Dra för att uppdatera | `onRefresh` (standard `null` = ingen gest) och `refreshing` i listan och detaljen; Expressive-indikatorn överst (med `dotLoading` Kodhäst-prickarna som hoppar i en rund behållare, bara medan man drar och under en uppdatering man själv startat), ytan har taggen `ENTITY_REFRESH_TAG`; samma yta finns fristående som `AppPullToRefresh` | – | – (Fonder: Fondsök, Portfölj, Fonddetalj; Översikt, Innehav och Beslut med `AppPullToRefresh`) |
+| Dra för att uppdatera | `onRefresh` (standard `null` = ingen gest) och `refreshing` i listan och detaljen; Expressive-indikatorn överst (med `dotLoading` uppdatera-ikonen i en rund behållare, som vrids med dragningen och snurrar under uppdateringen, bara medan man drar och under en uppdatering man själv startat), ytan har taggen `ENTITY_REFRESH_TAG`; samma yta finns fristående som `AppPullToRefresh` | – | – (Fonder: Fondsök, Portfölj, Fonddetalj; Översikt, Innehav och Beslut med `AppPullToRefresh`) |
 
 - **Arkivering:** `ArchiveActions(scope, errors, setArchived, undoFormat, errorMessage, showing)` är logiken i
   listans ViewModel (svep, Ångra, "Visa arkiverade", `offerUndo` för annat än arkivering);
@@ -583,11 +583,11 @@ inte använder ramen rätt.
 | `StepIndicator` | Stegprickarna under ett formulär i steg: den aktuella fjädrar ut till ett streck i `primary`, de andra i `ExtendedColors.track`. Läses inte | Flyttad från Dagbokens `StepDots` (#76) |
 | `StepNavigation` | Föregående/Nästa och Spara på sista steget för en `PagerState`, i en rad (t.ex. arkets `footer`); `saveEnabled`, `saving`, klart-läget `done` med `doneText` och `doneAnnouncement` (live region) | Flyttad från Dagbokens `StepwiseScreeningNavigation` (#76) |
 | `SuggestionField` | Textfält med förslag (`Suggestion`) i ett kort under, antalet läses upp | – |
-| `SwipeBackground` | Det som syns bakom en svept rad: `icon` och `label` i högerkanten, `colors` (`ToneColors`, standard primärtonen), `shape` (standard `row`) | Ersätter bakgrunden i Dagbokens `SwipeToDelete` (`ic_delete`, felfärgen, `card`) |
-| `SwipeToDelete` | Radera med svep åt vänster för ett kort eller en rad som har Radera synligt (menyn, eller `Foldout(delete)` som sköter svepet själv): svepet begär radering (`onRequest`), kortet fjädrar genast tillbaka, bakgrunden "Radera" i felfärgen (`shape`, standard kortets) läses inte. Samma svep som `SwipeToHide`. **`SwipeToDelete(delete: DeleteAction) { requestDelete -> … }`** (3.13.0) har frågan inbyggd: svepet eller kortets egen Radera (`requestDelete`) öppnar `DeleteConfirmDialog`, och läget sparas över en rotation – samma som `Foldout(delete)` använder | Flyttad från Dagbokens postkort (#76); ingen rå `SwipeToDismissBox` kvar i appen |
+| `SwipeBackground` | Det som syns bakom en svept rad: `icon` och `label` i högerkanten, `colors` (`ToneColors`, standard primärtonen), `shape` (standard `row`); med `armedColors` byter ytan färg när svepet passerat gränsen (`armed`), och ikonen växer och skakar en gång | Ersätter bakgrunden i Dagbokens `SwipeToDelete` (`ic_delete`, felfärgen, `card`) |
+| `SwipeToDelete` | Radera med svep åt vänster för ett kort eller en rad som har Radera synligt (menyn, eller `Foldout(delete)` som sköter svepet själv): svepet begär radering (`onRequest`), kortet fjädrar genast tillbaka, bakgrunden "Radera" i felfärgen (`shape`, standard kortets) läses inte; förbi gränsen blir den helröd och papperskorgen skakar en gång. Samma svep som `SwipeToHide`. **`SwipeToDelete(delete: DeleteAction) { requestDelete -> … }`** (3.13.0) har frågan inbyggd: svepet eller kortets egen Radera (`requestDelete`) öppnar `DeleteConfirmDialog`, och läget sparas över en rotation – samma som `Foldout(delete)` använder | Flyttad från Dagbokens postkort (#76); ingen rå `SwipeToDismissBox` kvar i appen |
 | `SwipeToHide` | Arkivera/dölj med svep åt vänster, och samma åtgärd för TalkBack; bakgrunden är `SwipeBackground` med `icon` och `colors` (standard arkivera i primärtonen). Samma svep som `SwipeToDelete` | – |
 | `SwitchControl` | Själva växeln, för appens kort med reglage; `enabled`, `interactionSource` (ett tryck någon annanstans, som raden, som knoppen ska följa) | – |
-| `SwitchRow` | Inställningsrad med växel; `onClick` (växeln blir egen kontroll), `inactive` (tonar ned texten, inte växeln), `enabled` (låser växeln) | Dagbokens `inactive`; Fonders `enabled` |
+| `SwitchRow` | Inställningsrad med växel; `onClick` (växeln blir egen kontroll), `inactive` (tonar ned texten, inte växeln), `enabled` (låser växeln), `icon` (först i raden, i primärfärgen när den är på, ringer en gång när den slås på – `ic_bell` för en påminnelse) | Dagbokens `inactive`; Fonders `enabled` |
 | `TimeField` | Tidsfält (kotlinx `LocalTime`) som öppnar `TimePickerPopup` | – |
 | `TimePickerPopup` | Tidsväljaren som dialog: två rullhjul (timme, minut, 24 timmar) med OK och Avbryt | – |
 | `UnknownValueNotice` | I stället för ett värde som appversionen inte känner till (t.ex. en typ som en nyare version sparat); `text`, standard "Det här kan inte visas i den här versionen. Uppdatera appen för att ändra." | Flyttad från ReseApoteket (#75) |
@@ -656,6 +656,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.4.0 | Ikonernas rörelser (#136, del 2 av #134; mockupen godkänd 2026-12-01: Diskret, papperskorg B), svar på något användaren gjort och stilla med "Ta bort animationer": plusset i FAB-menyn vrids till ett kryss när menyn öppnas; `SwitchRow(icon)` (ny parameter) – ikonen ringer en gång när växeln slås på; `FavoriteStar` studsar när den blir favorit; `SwipeToDelete` – förbi gränsen blir bakgrunden helröd och papperskorgen växer och skakar (`SwipeBackground(armed, armedColors)`, nya parametrar); dra-ned med `dotLoading` visar uppdatera-ikonen som vrids med dragningen och snurrar under uppdateringen, i stället för prickarna (sidhuvudets prickar oförändrade). Omtagna `AppFloatingToolbar_fabmeny*` (krysset är plusset vridet, lite mindre) och `AppPullToRefresh_prickar`; nya `SwitchRow_ikon` och `SwipeBackground_radera_gransen` |
 | 5.3.0 | Alla appars ikoner i en uppsättning (#134, Mats ok på mockupen 2026-12-01): Lucides linjeikoner, genererade av `IconsTest` ur `icons/lucide/` till `res/drawable` och `icons.svg` (för web-ui). De 27 befintliga ritas om ur Lucides original (små skillnader, t.ex. papperskorgen, kalendern och paketet; avsiktligt – samma grund i alla appar), och 44 nya kommer från apparnas egna kopior (`bell`, `pill`, `trend`, `settings`, `receipt` …), så att apparna kan ta bort sina. `IconCatalog` och `libraryIcons` för galleriets nya sida Ikoner. Omtagna skärmdumpar där ikonerna syns; ny `IconCatalog_alla` |
 | 5.2.0 | Utfälld rad i utfälld rad (Husjakt #543, variant A): `Foldout(delete, inTintedFoldout = true)` – en raderbar rad i en tonad utfällning ligger stängd på den tonade ytan, som en vanlig listrad, och den öppna raden får kortets yta, så att det syns vilken som är öppen. Standard av, så inget ändrar utseende. Ny skärmdump `Foldout_inre` |
 | 5.1.0 | Pluppen på avataren betyder inloggad och ansluten (Mats 2026-11-27): `AccountAvatar(online = false)` ger en grå ihålig ring (`colorScheme.outline`, ytan syns i mitten) i stället för ingen plupp, och `AccountMenuAvatar` visar plupp eller ring bara när `account` är satt – utloggad är det personikonen utan plupp och utan anslutningsläge för TalkBack. Omtagna skärmdumpar: avatarens lägen och foto |

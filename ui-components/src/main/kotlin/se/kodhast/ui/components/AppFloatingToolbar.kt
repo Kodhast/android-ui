@@ -3,6 +3,7 @@ package se.kodhast.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
@@ -32,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +47,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
@@ -242,6 +245,23 @@ private fun ToolbarActionButton(action: ToolbarAction, menuStyle: ActionMenuStyl
     }
 }
 
+/**
+ * Krysset i FAB-menyn. Är knappens ikon plusset vrids det till ett kryss när menyn öppnas (#134 del 2), med temats
+ * fjädring; annars, och med "Ta bort animationer", står krysset där direkt.
+ */
+@Composable
+private fun CloseIcon(@DrawableRes actionIcon: Int, tint: Color) {
+    if (actionIcon != R.drawable.ic_add) {
+        Icon(painterResource(R.drawable.ic_close), contentDescription = null, tint = tint)
+        return
+    }
+    val reduced = rememberReducedMotion()
+    val turn = remember { Animatable(if (reduced) PLUS_TO_CLOSE else 0f) }
+    val spring = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    LaunchedEffect(Unit) { turn.animateTo(PLUS_TO_CLOSE, spring) }
+    Icon(painterResource(R.drawable.ic_add), contentDescription = null, tint = tint, modifier = Modifier.graphicsLayer { rotationZ = turn.value })
+}
+
 /** Huvudknappens färger i en [ActionColor]: ytan och ikonen. */
 private data class ActionColors(val container: Color, val content: Color)
 
@@ -313,7 +333,7 @@ private fun FabMenu(action: ToolbarAction, anchor: Rect, colors: ActionColors, o
                             .clickable(closePress, LocalIndication.current, onClickLabel = closeLabel, role = Role.Button, onClick = onDismiss)
                             .semantics { contentDescription = closeLabel },
                         contentAlignment = Alignment.Center
-                    ) { Icon(painterResource(R.drawable.ic_close), contentDescription = null, tint = colors.content) }
+                    ) { CloseIcon(action.icon, colors.content) }
                 }
             ) { measurables, constraints ->
                 val width = constraints.maxWidth

@@ -1,6 +1,7 @@
 package se.kodhast.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -64,7 +67,7 @@ fun SwipeToHide(
         modifier = modifier,
         enabled = enabled,
         // Utan svep syns aldrig bakgrunden, inte heller genom en nedtonad rad.
-        background = { if (enabled) SwipeBackground(label, icon, colors = colors) }
+        background = { _ -> if (enabled) SwipeBackground(label, icon, colors = colors) }
     ) {
         // Ogenomskinlig, så att bakgrunden bara syns där raden svepts undan. En arkiverad rad
         // (utan svep) är nedtonad och ska synas mot listans bakgrund, inte mot ett kort.
@@ -104,13 +107,15 @@ fun SwipeToDelete(onRequest: () -> Unit, modifier: Modifier = Modifier, shape: S
         onSwiped = { request() },
         resetDelayMillis = 0L,
         modifier = modifier,
-        background = {
+        background = { armed ->
             SwipeBackground(
                 stringResource(R.string.delete),
                 R.drawable.ic_delete,
                 Modifier.clearAndSetSemantics {},
                 colors = ToneColors(colors.errorContainer, colors.onErrorContainer),
-                shape = shape
+                shape = shape,
+                armed = armed,
+                armedColors = ToneColors(colors.error, colors.onError)
             )
         },
         content = content
@@ -144,7 +149,7 @@ fun SwipeToDelete(
 private fun SwipeRow(
     onSwiped: () -> Unit,
     resetDelayMillis: Long,
-    background: @Composable () -> Unit,
+    background: @Composable (armed: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable () -> Unit
@@ -154,7 +159,10 @@ private fun SwipeRow(
     SwipeToDismissBox(
         state = state,
         // Bara medan raden dras: i vila ger bakgrundens kant annars en hårfin ring runt raden.
-        backgroundContent = { if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) background() },
+        backgroundContent = {
+            // Förbi gränsen (släpps raden nu sveps den undan) får bakgrunden veta det.
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) background(state.targetValue == SwipeToDismissBoxValue.EndToStart)
+        },
         modifier = modifier,
         enableDismissFromStartToEnd = false,
         // Samma gren med och utan svep, så att radens tillstånd överlever när den arkiveras.
@@ -176,6 +184,8 @@ private fun SwipeRow(
  * med formen [shape] (standard radens). Bara en bild av svepet – åtgärden ger svepkomponenten
  * ([SwipeToHide]) eller appens egen; en app som har åtgärden på annat ställe för TalkBack kan dölja
  * bilden med `Modifier.clearAndSetSemantics {}` i [modifier]. Standardvärdena är [SwipeToHide]s arkivera.
+ * Med [armedColors] visar den när svepet passerat gränsen ([armed]): ytan byter till [armedColors], och ikonen växer
+ * och skakar en gång – [SwipeToDelete]s papperskorg (#134 del 2). Utan [armedColors] ser den likadan ut hela svepet.
  */
 @Composable
 fun SwipeBackground(
@@ -183,15 +193,31 @@ fun SwipeBackground(
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
     colors: ToneColors = AppTheme.extendedColors.primaryTone,
-    shape: Shape = AppTheme.shapes.row
+    shape: Shape = AppTheme.shapes.row,
+    armed: Boolean = false,
+    armedColors: ToneColors? = null
 ) {
+    val shown = armedColors?.takeIf { armed } ?: colors
+    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val container by animateColorAsState(shown.container, effects, label = "yta")
+    val content by animateColorAsState(shown.content, effects, label = "innehåll")
+    val (scale, angle) = rememberArmedShake(armed && armedColors != null)
     Row(
-        modifier.fillMaxSize().clip(shape).background(colors.container).padding(horizontal = Spacing.l),
+        modifier.fillMaxSize().clip(shape).background(container).padding(horizontal = Spacing.l),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.End),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = colors.content)
-        Text(label, style = AppTheme.typography.button, color = colors.content)
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            tint = content,
+            modifier = Modifier.graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+                rotationZ = angle.value
+            }
+        )
+        Text(label, style = AppTheme.typography.button, color = content)
     }
 }
 

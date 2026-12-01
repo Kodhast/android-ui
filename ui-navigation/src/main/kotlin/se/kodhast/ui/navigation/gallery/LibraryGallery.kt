@@ -261,7 +261,7 @@ private fun Rows() {
             menu = listOf(AppMenuItem("Hoppa över", {}, ComponentsR.drawable.ic_close)), below = { InfoPill("Försenat") }
         )
         AppDivider()
-        SwitchRow("Påminnelser", on, { on = it }, subtitle = "3 tider om dagen")
+        SwitchRow("Påminnelser", on, { on = it }, subtitle = "3 tider om dagen", icon = ComponentsR.drawable.ic_bell)
         SwitchRow("Dags att packa", on, { on = it }, subtitle = "3 dagar före · 18:00", onClick = {})
     }
     GroupLabel("DepartingItems · nod – bocka av, raden glider till Visa tagna")
