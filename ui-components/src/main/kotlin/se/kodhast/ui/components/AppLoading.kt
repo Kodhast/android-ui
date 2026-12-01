@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -32,8 +33,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import se.kodhast.ui.components.R
 import se.kodhast.ui.theme.AppTheme
+import se.kodhast.ui.theme.IconSize
 
 /**
  * Laddning: Expressive laddningsindikator mitt på ytan – eller Kodhästs två prickar som hoppar, i
@@ -85,7 +89,7 @@ const val ENTITY_REFRESH_TAG = "entity-refresh"
  * Dra för att uppdatera runt [content] när [onRefresh] finns – annars bara en `Box` med innehållet. Ramarna
  * använder den med sina `refreshing`/`onRefresh`; en skärm utan ram (Fonders Översikt, Innehav, Beslut) lägger
  * den själv runt sitt rullbara innehåll. Indikatorn är Expressive-laddningsindikatorn; med
- * `AppBrandStyle.dotLoading` Kodhästs prickar som hoppar i en rund behållare överst ([PullDots]), och då visas
+ * `AppBrandStyle.dotLoading` uppdatera-ikonen i en rund behållare överst ([PullDots]), som snurrar under uppdateringen, och då visas
  * den bara medan man drar och under en uppdatering man själv startat (som får starta upp till 5 s efter dragningen) – en körning appen startat själv syns
  * bara av sidhuvudets prickar. Gesten kräver rullbart innehåll ([RefreshableState] för ett läge som inte
  * rullar själv). Ytan har taggen [ENTITY_REFRESH_TAG].
@@ -132,7 +136,7 @@ fun AppPullToRefresh(refreshing: Boolean, onRefresh: (() -> Unit)?, modifier: Mo
                 val dragging by remember(state) { derivedStateOf { state.distanceFraction > 0f } }
                 val showDots = if (refreshing) pulled else dragging
                 if (showDots) {
-                    PullDots({ state.distanceFraction }, Modifier.align(Alignment.TopCenter))
+                    PullDots({ state.distanceFraction }, Modifier.align(Alignment.TopCenter), spinning = refreshing)
                 }
             }
         },
@@ -143,9 +147,12 @@ fun AppPullToRefresh(refreshing: Boolean, onRefresh: (() -> Unit)?, modifier: Mo
 /** Så länge en dragning väntar på att appens uppdatering ska starta. */
 private const val PULL_WAIT = 5_000L
 
-/** Dra-ned-indikatorn med prickar: en rund behållare som följer dragningen ned från kanten och stannar där under uppdateringen. */
+/**
+ * Dra-ned-indikatorn: en rund behållare som följer dragningen ned från kanten och stannar där under uppdateringen.
+ * I den står uppdatera-ikonen, som vrids med dragningen och snurrar medan [spinning] (#134 del 2).
+ */
 @Composable
-internal fun PullDots(fraction: () -> Float, modifier: Modifier = Modifier) {
+internal fun PullDots(fraction: () -> Float, modifier: Modifier = Modifier, spinning: Boolean = false) {
     val description = stringResource(R.string.loading)
     val density = LocalDensity.current
     val rest = with(density) { (PullToRefreshDefaults.PositionalThreshold - PULL_SIZE).roundToPx() }
@@ -157,7 +164,17 @@ internal fun PullDots(fraction: () -> Float, modifier: Modifier = Modifier) {
         shadowElevation = PULL_ELEVATION
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            InlineLoading(description, MaterialTheme.colorScheme.primary, Modifier.size(DOTS_WIDTH / 2, DOTS_HEIGHT / 2))
+            val turn = rememberSpin(spinning, fraction)
+            Icon(
+                painterResource(R.drawable.ic_refresh),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(IconSize.row)
+                    .graphicsLayer { rotationZ = turn() }
+                    .semantics { contentDescription = description }
+                    .progressSemantics()
+            )
         }
     }
 }

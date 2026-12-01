@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -20,7 +22,18 @@ import androidx.compose.ui.unit.dp
 fun FavoriteStar(name: String, favorite: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(if (favorite) R.string.favorite_remove else R.string.favorite_add, name)
     val state = stringResource(if (favorite) R.string.favorite_on else R.string.favorite_off)
-    AppIconButton(starIcon(favorite), description, onToggle, modifier.semantics { stateDescription = state })
+    // Blir den favorit studsar stjärnan upp en gång (#134 del 2); tillbaka töms den utan studs.
+    val pop by rememberPop(favorite)
+    AppIconButton(
+        starIcon(favorite),
+        description,
+        onToggle,
+        modifier
+            .graphicsLayer {
+                scaleX = pop
+                scaleY = pop
+            }.semantics { stateDescription = state }
+    )
 }
 
 /**
