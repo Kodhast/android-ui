@@ -240,6 +240,10 @@ EntityDetailScreen(state: DetailUiState<T>, header: ((T) -> DetailHeader)?, onBa
 - **Det som försvinner för gott frågar alltid** i `DeleteConfirmDialog` ("Radera X?", Avbryt / Radera); svepet begär
   bara (`SwipeToDelete`, raden fjädrar tillbaka). **Det som går att ta tillbaka** (arkivera, dölja) frågar inte –
   `SwipeToHide` och Ångra i `UndoSnackbar`.
+- **Svepets färg, ikon och ord (#140):** **Radera** när något försvinner för gott – felfärgen och papperskorgen,
+  alltid med frågan (`SwipeToDelete`). **Arkivera** eller **Dölj** när det går att ta tillbaka – primärtonen och
+  arkivet (`ic_archive`) respektive det överstrukna ögat (`ic_visibility_off`), med Ångra (`SwipeToHide(label, icon)`).
+  Ordet "Ta bort" står aldrig på ett svep. Webben följer samma regel (web-ui `kh-swipe`, 3.8.0).
 - **Alltid också ett synligt val, sist och i felfärgen:** sist i radens meny när raden öppnar något vid tryck
   (Dagbokens postkort), sist i det utfällda när raden saknar egen sida (`Foldout(delete)`, som också ger svepet och
   dialogen), sist i toppradens meny i ett formulär (`EntityEditScreen(delete)`).
