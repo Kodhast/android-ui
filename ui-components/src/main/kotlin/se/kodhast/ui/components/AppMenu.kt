@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -118,7 +120,37 @@ fun AppMenuPopup(
             containerColor = AppTheme.extendedColors.card
         ) { MenuItems(items, onDismiss, header) }
     } else {
-        FloatingMenu(expanded, onDismiss, modifier) { MenuItems(items, onDismiss, header) }
+        FloatingMenu(expanded, onDismiss) { surface ->
+            Column(
+                modifier
+                    .then(surface)
+                    .widthIn(min = MENU_MIN_WIDTH, max = MENU_MAX_WIDTH)
+                    .width(IntrinsicSize.Max)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = MENU_VERTICAL_PADDING)
+            ) { MenuItems(items, onDismiss, header) }
+        }
+    }
+}
+
+/**
+ * Menyn som en vågrät rad ikonknappar (röstmenyn i [VoteButton]): samma yta, placering och stängning som
+ * [AppMenuPopup], men utan text och utan minsta bredd. Knapparna lägger appen i [content].
+ */
+@Composable
+internal fun AppIconMenuPopup(expanded: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    if (AppTheme.depth == null) {
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = onDismiss,
+            modifier = modifier,
+            shape = AppTheme.shapes.menu,
+            containerColor = AppTheme.extendedColors.card
+        ) { Row(Modifier.padding(horizontal = ICON_MENU_PADDING), content = content) }
+    } else {
+        FloatingMenu(expanded, onDismiss) { surface ->
+            Row(modifier.then(surface).padding(ICON_MENU_PADDING), content = content)
+        }
     }
 }
 
@@ -178,9 +210,12 @@ private fun ColumnScope.MenuItems(items: List<AppMenuItem>, onDismiss: () -> Uni
     }
 }
 
-/** Menyn med temats djup: ett fönster med luft för skuggan, som växer fram ur ankarets hörn. */
+/**
+ * Menyn med temats djup: ett fönster med luft för skuggan, som växer fram ur ankarets hörn. [content] lägger
+ * menyns yta (kant, skugga, form och kortfärg – modifiern den får) på sin kolumn eller rad.
+ */
 @Composable
-private fun FloatingMenu(expanded: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+private fun FloatingMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composable (surface: Modifier) -> Unit) {
     val shown = remember { MutableTransitionState(false) }
     shown.targetState = expanded
     if (!shown.currentState && !shown.targetState) return
@@ -195,17 +230,7 @@ private fun FloatingMenu(expanded: Boolean, onDismiss: () -> Unit, modifier: Mod
                 scaleIn(MaterialTheme.motionScheme.fastSpatialSpec(), initialScale = ENTER_SCALE, transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 0f)),
             exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
         ) {
-            Column(
-                modifier
-                    .floatingWindow(shape)
-                    .clip(shape)
-                    .background(AppTheme.extendedColors.card)
-                    .widthIn(min = MENU_MIN_WIDTH, max = MENU_MAX_WIDTH)
-                    .width(IntrinsicSize.Max)
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = MENU_VERTICAL_PADDING),
-                content = content
-            )
+            content(Modifier.floatingWindow(shape).clip(shape).background(AppTheme.extendedColors.card))
         }
     }
 }
@@ -230,3 +255,6 @@ private const val ENTER_SCALE = 0.9f
 private val MENU_MIN_WIDTH = 112.dp
 private val MENU_MAX_WIDTH = 280.dp
 private val MENU_VERTICAL_PADDING = 8.dp
+
+/** Luften runt ikonerna i [AppIconMenuPopup], som M3:s ikonverktygsrad. */
+private val ICON_MENU_PADDING = 4.dp

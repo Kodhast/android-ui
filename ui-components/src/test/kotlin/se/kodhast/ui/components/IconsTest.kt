@@ -9,13 +9,15 @@ import org.w3c.dom.Element
 
 /**
  * Ikonerna i alla appar kommer härifrån (#134). Källan är listan [ICONS] (bibliotekets namn → Lucide-ikonen)
- * och Lucides original i `icons/lucide/` (ISC, se `icons/lucide/LICENSE`). Testet skriver ur dem
+ * och Lucides original i `icons/lucide/` (ISC, se `icons/lucide/LICENSE`), plus Kodhästs egna ikoner i
+ * `icons/kodhast/` (värdet `kodhast/<namn>`, i Lucides ram; t.ex. röstansiktena, #138). Testet skriver ur dem
  * - `ui-components/src/main/res/drawable/ic_<namn>.xml` för Compose och
  * - `icons.svg` i roten, en sprite med en `<symbol id="<namn>">` per ikon för webbiblioteket (Kodhast/web-ui),
  * och faller om någon fil inte stämmer. Skriv om dem med
  * `UPDATE_ICONS=1 ./gradlew :ui-components:testDebugUnitTest --tests '*IconsTest'` och checka in dem.
  *
  * Ny ikon: kopiera Lucides SVG (samma version, lucide-static) till `icons/lucide/` och lägg en rad i [ICONS].
+ * Ett element med `fill="currentColor"` ritas fyllt utan streck (Kodhästs prickar); resten som linjer.
  * Två namn får peka på samma Lucide-ikon, så att en app kan behålla sitt namn när den byter till biblioteket.
  */
 class IconsTest {
@@ -48,24 +50,33 @@ class IconsTest {
     }
 
     @Test
-    fun varjeLucideIkonFinnsOchAnvänds() {
-        val files = File("../icons/lucide").listFiles().orEmpty().map { it.name }.filter { it.endsWith(".svg") }.toSet()
-        val used = ICONS.values.map { "$it.svg" }.toSet()
-        assertEquals(used.sorted(), files.sorted(), "icons/lucide/ ska ha exakt de Lucide-ikoner ICONS använder")
+    fun varjeKällikonFinnsOchAnvänds() {
+        val files = listOf("lucide", "kodhast").flatMap { dir ->
+            File("../icons/$dir").listFiles().orEmpty().map { it.name }.filter { it.endsWith(".svg") }.map { "$dir/$it" }
+        }.toSet()
+        val used = ICONS.values.map { source(it) }.toSet()
+        assertEquals(used.sorted(), files.sorted(), "icons/ ska ha exakt de källikoner ICONS använder")
     }
+
+    /** Källfilen för ett värde i [ICONS]: `kodhast/<namn>` i `icons/kodhast/`, annars Lucides i `icons/lucide/`. */
+    private fun source(icon: String): String = if ("/" in icon) "$icon.svg" else "lucide/$icon.svg"
 
     private fun vector(icon: String, filled: Boolean): String = buildString {
         appendLine("""<?xml version="1.0" encoding="utf-8"?>""")
-        appendLine("<!-- Lucide $LUCIDE_VERSION \"$icon\"${if (filled) ", fylld" else ""} (ISC). Genererad av IconsTest – ändra inte för hand. -->")
+        appendLine("<!-- ${origin(icon, filled)}. Genererad av IconsTest – ändra inte för hand. -->")
         appendLine("""<vector xmlns:android="http://schemas.android.com/apk/res/android"""")
         appendLine("""    android:width="24dp"""")
         appendLine("""    android:height="24dp"""")
         appendLine("""    android:viewportWidth="24"""")
         appendLine("""    android:viewportHeight="24">""")
-        paths(icon).forEach { d ->
+        paths(icon).forEach { (d, solid) ->
             appendLine("    <path")
             appendLine("""        android:pathData="$d"""")
-            appendLine("""        android:fillColor="${if (filled) "#FF000000" else "#00000000"}"""")
+            appendLine("""        android:fillColor="${if (filled || solid) "#FF000000" else "#00000000"}"""")
+            if (solid) {
+                appendLine("""        android:strokeWidth="0" />""")
+                return@forEach
+            }
             appendLine("""        android:strokeColor="#FF000000"""")
             appendLine("""        android:strokeWidth="2"""")
             appendLine("""        android:strokeLineCap="round"""")
@@ -81,19 +92,28 @@ class IconsTest {
             val fill = if (name in FILLED) "currentColor" else "none"
             append("""<symbol id="${name.replace('_', '-')}" viewBox="0 0 24 24">""")
             append("""<g fill="$fill" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">""")
-            paths(icon).forEach { append("""<path d="$it"/>""") }
+            paths(icon).forEach { (d, solid) -> append(if (solid) """<path d="$d" fill="currentColor" stroke="none"/>""" else """<path d="$d"/>""") }
             appendLine("</g></symbol>")
         }
         appendLine("</svg>")
     }
 
-    /** Lucides element som stigar: `path` som den är, cirklar, ellipser, rektanglar och linjer omräknade. */
-    private fun paths(icon: String): List<String> {
-        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("../icons/lucide/$icon.svg"))
+    /** Rubriken i en genererad ikon: varifrån den kommer. */
+    private fun origin(icon: String, filled: Boolean): String {
+        val fill = if (filled) ", fylld" else ""
+        return if ("/" in icon) "Kodhäst \"${icon.substringAfter('/')}\"$fill" else "Lucide $LUCIDE_VERSION \"$icon\"$fill (ISC)"
+    }
+
+    /**
+     * Källans element som stigar: `path` som den är, cirklar, ellipser, rektanglar och linjer omräknade – och om
+     * elementet är fyllt (`fill="currentColor"`).
+     */
+    private fun paths(icon: String): List<Pair<String, Boolean>> {
+        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("../icons/${source(icon)}"))
         val root = doc.documentElement
         return (0 until root.childNodes.length).mapNotNull { root.childNodes.item(it) as? Element }.map { e ->
             fun n(a: String) = e.getAttribute(a).ifEmpty { "0" }.toDouble()
-            when (e.tagName) {
+            val d = when (e.tagName) {
                 "path" -> e.getAttribute("d")
 
                 "circle" -> ellipse(n("cx"), n("cy"), n("r"), n("r"))
@@ -111,6 +131,7 @@ class IconsTest {
 
                 else -> error("$icon: elementet ${e.tagName} stöds inte")
             }
+            d to (e.getAttribute("fill") == "currentColor")
         }
     }
 
@@ -131,7 +152,7 @@ class IconsTest {
     companion object {
         const val LUCIDE_VERSION = "1.84.0"
 
-        /** Bibliotekets namn (utan `ic_`) → Lucide-ikonen. Sorterad efter namn. */
+        /** Bibliotekets namn (utan `ic_`) → Lucide-ikonen eller `kodhast/<namn>` (egen). Sorterad efter namn. */
         val ICONS: Map<String, String> = sortedMapOf(
             "account_about" to "info",
             "account_gallery" to "layout-grid",
@@ -200,6 +221,10 @@ class IconsTest {
             "unarchive" to "archive-restore",
             "upload" to "upload",
             "visibility_off" to "eye-off",
+            "vote_down" to "kodhast/vote-down",
+            "vote_neutral" to "kodhast/vote-neutral",
+            "vote_none" to "kodhast/vote-none",
+            "vote_up" to "kodhast/vote-up",
             "warning" to "triangle-alert",
             "watch" to "watch",
             "widgets" to "layout-grid",

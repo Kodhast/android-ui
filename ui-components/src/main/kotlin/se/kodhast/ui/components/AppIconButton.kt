@@ -33,7 +33,22 @@ fun AppIconButton(
     enabled: Boolean = true,
     tone: Tone? = null
 ) {
-    val content: @Composable () -> Unit = { Icon(painterResource(icon), contentDescription) }
+    AppIconButton(onClick, modifier, variant, enabled, tone) { Icon(painterResource(icon), contentDescription) }
+}
+
+/**
+ * [AppIconButton] med eget innehåll i stället för en ikon (röstknappens ansikte på sin platta). Innehållet bär
+ * själv eller via [modifier] knappens `contentDescription`.
+ */
+@Composable
+internal fun AppIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    variant: IconButtonVariant = IconButtonVariant.Plain,
+    enabled: Boolean = true,
+    tone: Tone? = null,
+    content: @Composable () -> Unit
+) {
     val colors = tone?.let { AppTheme.tone(it) }
     val interactionSource = remember { MutableInteractionSource() }
     val sized = modifier

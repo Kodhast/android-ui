@@ -29,6 +29,11 @@ data class AppShapes(
     val smallTile: Shape = RoundedCornerShape(10.dp),
     /** Ikonrutan i ett tomt tillstånd – rundare än ett kort, för att den är större. */
     val iconTile: Shape = RoundedCornerShape(40.dp),
+    /**
+     * Röstansiktets platta (`VoteButton`, `VoteMark`): hörnen är en fjärdedel av sidan, så att plattan är samma
+     * rundade kvadrat i alla storlekar (en fast radie blir en cirkel i det lilla märket).
+     */
+    val voteTile: Shape = RoundedCornerShape(percent = 25),
     /** Den flytande huvudknappen (FAB) och FAB-menyns stängknapp – Material 3:s storlek. */
     val fab: Shape = RoundedCornerShape(16.dp),
     /** Väljardialogerna (datum och tid) – Material 3:s storlek. */

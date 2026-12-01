@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.4.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.5.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.4.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.4.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.5.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.5.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -147,7 +147,8 @@ filen och testet höjs inte versionen.
 ### Ikonerna – en uppsättning för alla appar
 
 Alla appars ikoner kommer från biblioteket (#134): Lucides linjeikoner (ISC, `icons/lucide/LICENSE`), 24 dp, linje 2, rundade
-ändar. Källan är listan `IconsTest.ICONS` (bibliotekets namn → Lucide-ikonen) och Lucides original i `icons/lucide/`. Ur dem
+ändar. Källan är listan `IconsTest.ICONS` (bibliotekets namn → Lucide-ikonen) och Lucides original i `icons/lucide/`, plus
+Kodhästs egna i samma ram i `icons/kodhast/` (värdet `kodhast/<namn>`; röstansiktena, #138; fyllda delar har `fill="currentColor"`). Ur dem
 skriver `IconsTest` (i `ui-components`) `res/drawable/ic_<namn>.xml` och `icons.svg` i roten – en sprite med en `<symbol>` per
 ikon (`_` blir `-` i id:t) för Kodhast/web-ui – och fäller bygget när någon fil inte stämmer eller när en ikon i `res/drawable`
 inte kommer från listan. Ny ikon: kopiera Lucides SVG (samma version) till `icons/lucide/`, lägg en rad i `ICONS` och kör
@@ -595,6 +596,8 @@ inte använder ramen rätt.
 | `UndoSnackbar` | "Arkiverad – Ångra" för `UndoRequest`; `format`, `onRequestDismissed` | – |
 | `ValueRow` | Etikett till vänster, värde till höger med tabulära siffror: `value` (`String` eller `AnnotatedString` med egna färger), `supportingLabel`/`supportingValue` (dämpade rader under), `valueColor` eller `valueTone`, `muted` (hela raden dämpad), `valueMuted` (bara värdet, t.ex. "Hämtar …"), `valueStyle` (standard `typography.body`). Läses som en enhet; en lång etikett klipps efter två rader så att värdet syns | Fonders `PeriodRow` utan domänen (#85): kr/%-formateringen och vinst/förlust-färgen stannar i Fonder |
 | `ValueTile` | Ett beräknat värde i en tonad ruta: `label`, `value` i stor stil, `supporting` (förklaringen), `tone` (standard `Tone.Primary`); läses som en enhet och upp igen när värdet ändras | ReseApotekets `PackingPreview` (#75), som skickar `Tone.Blue` |
+| `VoteButton` | Den gemensamma röstknappen med tre val (#138, ansiktena K1): `vote: Vote?` (`Up`/`Neutral`/`Down`, `null` = inte röstat), `onVote`, `contentDescription` (appens fråga, t.ex. "Hur var X?"), `labels: VoteLabels` (appens ord, t.ex. Ny favorit/Ok/Aldrig mer eller Ja/Kanske/Nej; läses som läget, utan röst "Inte röstat"), `colors: VoteColors` (standard `VoteColors.default()`: positiv `Tone.Positive`, mitten `Tone.Primary`, negativ `Tone.Negative`, med reserv primärtonen respektive `errorContainer`). Utan röst Kodhästs två prickar i `primary`, annars ansiktet på en platta (`shapes.voteTile`, hörnen en fjärdedel av sidan) i röstens behållarfärg. Ett tryck öppnar alltid en vågrät meny med de tre ansiktena, den valda med ring; ett val röstar och stänger, den valda igen tar bort rösten, tryck utanför och bakåt stänger utan ändring. Ögonen hoppar en gång när rösten blir en ny (stilla med "Ta bort animationer") | Ny (5.5.0); ersätter VeckansMats och Husjakts egna röstknappar |
+| `VoteMark` | Bara rösten som ett litet ansikte på sin platta (20 dp), för listor och "vem tyckte vad": `vote`, `label` (TalkBack; `null` = dekor), `colors` som `VoteButton` | Ny (5.5.0) |
 
 **Modifierare:** `Modifier.longPress(label, onLongPress, haptic = false, semantics = LongPressSemantics.LongClick)` –
 långtryck ovanpå en yta vars klick ägs av något annat (`AppFilterChip`, Dagbokens känslor): avbryts av
@@ -656,6 +659,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.5.0 | Den gemensamma röstknappen (#138; mockupen K1 godkänd 2026-12-01 "Kör på k1"): nya `VoteButton`, `VoteMark`, `Vote`, `VoteLabels` och `VoteColors`; nya frivilliga toner `Tone.Positive` och `Tone.Negative` och formen `AppShapes.voteTile` (25 %, `"25%"` i `tokens.json`) i `ui-theme` (utan dem positiv i primärtonen och negativ i `errorContainer`); Kodhästs egna ikoner `ic_vote_none`, `ic_vote_up`, `ic_vote_neutral`, `ic_vote_down` i `icons/kodhast/`, genererade av `IconsTest` som Lucides (fyllda delar med `fill="currentColor"`) och i `icons.svg`. Omtagen `IconCatalog_alla` (de fyra nya ikonerna); nya `VoteButton_lagen`, `VoteButton_meny`, `VoteButton_egna_farger`, `VoteMark_lagen` |
 | 5.4.0 | Ikonernas rörelser (#136, del 2 av #134; mockupen godkänd 2026-12-01: Diskret, papperskorg B), svar på något användaren gjort och stilla med "Ta bort animationer": plusset i FAB-menyn vrids till ett kryss när menyn öppnas; `SwitchRow(icon)` (ny parameter) – ikonen ringer en gång när växeln slås på; `FavoriteStar` studsar när den blir favorit; `SwipeToDelete` – förbi gränsen blir bakgrunden helröd och papperskorgen växer och skakar (`SwipeBackground(armed, armedColors)`, nya parametrar); dra-ned med `dotLoading` visar uppdatera-ikonen som vrids med dragningen och snurrar under uppdateringen, i stället för prickarna (sidhuvudets prickar oförändrade). Omtagna `AppFloatingToolbar_fabmeny*` (krysset är plusset vridet, lite mindre) och `AppPullToRefresh_prickar`; nya `SwitchRow_ikon` och `SwipeBackground_radera_gransen` |
 | 5.3.0 | Alla appars ikoner i en uppsättning (#134, Mats ok på mockupen 2026-12-01): Lucides linjeikoner, genererade av `IconsTest` ur `icons/lucide/` till `res/drawable` och `icons.svg` (för web-ui). De 27 befintliga ritas om ur Lucides original (små skillnader, t.ex. papperskorgen, kalendern och paketet; avsiktligt – samma grund i alla appar), och 44 nya kommer från apparnas egna kopior (`bell`, `pill`, `trend`, `settings`, `receipt` …), så att apparna kan ta bort sina. `IconCatalog` och `libraryIcons` för galleriets nya sida Ikoner. Omtagna skärmdumpar där ikonerna syns; ny `IconCatalog_alla` |
 | 5.2.0 | Utfälld rad i utfälld rad (Husjakt #543, variant A): `Foldout(delete, inTintedFoldout = true)` – en raderbar rad i en tonad utfällning ligger stängd på den tonade ytan, som en vanlig listrad, och den öppna raden får kortets yta, så att det syns vilken som är öppen. Standard av, så inget ändrar utseende. Ny skärmdump `Foldout_inre` |

@@ -66,6 +66,7 @@ class TokensJsonTest {
                 "sheet" to radius(shapes.sheet),
                 "smallTile" to radius(shapes.smallTile),
                 "iconTile" to radius(shapes.iconTile),
+                "voteTile" to radius(shapes.voteTile),
                 "fab" to radius(shapes.fab),
                 "dialog" to radius(shapes.dialog)
             ),
@@ -93,7 +94,12 @@ class TokensJsonTest {
     private fun radius(shape: Shape): String {
         val s = shape as CornerBasedShape
         val box = Size(1000f, 1000f)
-        fun corner(c: CornerSize): String = if (c.toPx(box, density) >= 500f) "\"full\"" else c.toPx(box, density).let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
+        fun corner(c: CornerSize): String {
+            val px = c.toPx(box, density)
+            // En radie i procent av sidan växer med rutan; webben får den som "25%".
+            if (px < 500f && c.toPx(Size(100f, 100f), density) * 10f == px && px != 0f) return "\"${(px / 10f).toInt()}%\""
+            return if (px >= 500f) "\"full\"" else px.let { if (it % 1f == 0f) it.toInt().toString() else it.toString() }
+        }
         val all = listOf(s.topStart, s.topEnd, s.bottomEnd, s.bottomStart).map(::corner)
         return if (all.toSet().size == 1) all.first() else all.joinToString(prefix = "[", postfix = "]")
     }

@@ -93,6 +93,8 @@
     <string name="favorite_remove">Ta bort %s som favorit</string>
     <string name="favorite_on">Favorit</string>
     <string name="favorite_off">Inte favorit</string>
+    <!-- VoteButton: läget utan röst, för TalkBack -->
+    <string name="vote_none">Inte röstat</string>
     <!-- AppCalendar och DayPicker -->
     <string name="calendar_previous_month">Föregående månad</string>
     <string name="calendar_next_month">Nästa månad</string>

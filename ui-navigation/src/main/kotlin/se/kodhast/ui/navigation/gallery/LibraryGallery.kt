@@ -162,6 +162,10 @@ import se.kodhast.ui.components.UnknownValueNotice
 import se.kodhast.ui.components.UpdateRequiredScreen
 import se.kodhast.ui.components.ValueRow
 import se.kodhast.ui.components.ValueTile
+import se.kodhast.ui.components.Vote
+import se.kodhast.ui.components.VoteButton
+import se.kodhast.ui.components.VoteLabels
+import se.kodhast.ui.components.VoteMark
 import se.kodhast.ui.components.asSplitMenu
 import se.kodhast.ui.components.copyOnLongPress
 import se.kodhast.ui.components.nod
@@ -232,6 +236,7 @@ private fun Rows() {
     var checked by remember { mutableStateOf(false) }
     var on by remember { mutableStateOf(true) }
     var favorite by remember { mutableStateOf(true) }
+    var vote by remember { mutableStateOf<Vote?>(null) }
     AppCard {
         SectionHeader("Mediciner", icon = ComponentsR.drawable.ic_box, count = "2 / 3")
         ItemRow("Anna Berg", subtitle = "3 recept · 1 kosttillskott", leading = { AccountAvatar("Anna Berg", onClick = null) }, navigates = true, onClick = {})
@@ -248,6 +253,10 @@ private fun Rows() {
         )
         AppDivider()
         ItemRow("Alvedon 500 mg", subtitle = "Minst 4 h mellan", navigates = true, onClick = {}, trailing = { FavoriteStar("Alvedon", favorite, { favorite = !favorite }) })
+        AppDivider()
+        ItemRow("Shakshuka", subtitle = "Vego · senast v. 49", trailing = { VoteButton(vote, { vote = it }, "Hur var Shakshuka?", VoteLabels("Ny favorit", "Ok", "Aldrig mer")) })
+        AppDivider()
+        ItemRow("Leverbiff", subtitle = "Kött · senast v. 31", trailing = { VoteMark(Vote.Down, "Aldrig mer") })
         AppDivider()
         PausableRow("Solkräm SPF 50", "1 tub per 7 dagar", "Per N dagar", active = true, onClick = {}, pillTone = Tone.Primary)
         AppDivider()

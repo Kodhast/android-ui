@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kodhäst "vote-up". Genererad av IconsTest – ändra inte för hand. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7.05 9.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"
+        android:fillColor="#FF000000"
+        android:strokeWidth="0" />
+    <path
+        android:pathData="M13.55 9.5a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0"
+        android:fillColor="#FF000000"
+        android:strokeWidth="0" />
+    <path
+        android:pathData="M7.75 13.75c1.1 1.9 2.6 2.75 4.25 2.75s3.15-.85 4.25-2.75"
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
