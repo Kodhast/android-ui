@@ -51,15 +51,16 @@ private fun DotsCanvas(color: Color, bouncing: Boolean, modifier: Modifier = Mod
 }
 
 /** 0–1: hur högt en prick är vid [t] ms in i perioden; uppe och nere på första halvan, stilla på andra. */
-private fun jump(t: Float): Float {
+internal fun jump(t: Float): Float {
     val local = ((t % PERIOD_MS) + PERIOD_MS) % PERIOD_MS
     return if (local < AIR_MS) sin(PI.toFloat() * local / AIR_MS) else 0f
 }
 
+/** Delas med röstansiktets ögon (`VoteFace`), som hoppar ett varv med samma rörelse. */
 private const val PERIOD_MS = 900f
-private const val DELAY_MS = 150f
-private const val AIR_MS = PERIOD_MS / 2
-private const val JUMP = 0.7f
+internal const val DELAY_MS = 150f
+internal const val AIR_MS = PERIOD_MS / 2
+internal const val JUMP = 0.7f
 
 /** Två prickar och en prickbredd emellan. */
 private const val DOT_SPANS = 3f

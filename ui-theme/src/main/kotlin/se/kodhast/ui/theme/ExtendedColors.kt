@@ -4,9 +4,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * En färgton för pills, sektionsrubriker och kort. Biblioteket känner bara [Primary]; appen
- * lägger till sina egna som tillägg på [Companion], t.ex. `val Tone.Companion.Green get() = Tone("green")`,
- * och ger dem färger i [ExtendedColors.tones].
+ * En färgton för pills, sektionsrubriker och kort. Biblioteket känner [Primary] (krävs), [Positive] och
+ * [Negative] (frivilliga); appen lägger till sina egna som tillägg på [Companion], t.ex.
+ * `val Tone.Companion.Green get() = Tone("green")`, och ger dem färger i [ExtendedColors.tones].
  */
 @Immutable
 @JvmInline
@@ -14,6 +14,17 @@ value class Tone(val key: String) {
     companion object {
         /** Det markerade, valda och aktiva – appens primärton. */
         val Primary = Tone("primary")
+
+        /**
+         * Positivt, t.ex. ja-rösten i `VoteButton` – en diskret grön. Frivillig: utan den får rösten [Primary].
+         */
+        val Positive = Tone("positive")
+
+        /**
+         * Negativt, t.ex. nej-rösten i `VoteButton` – en diskret röd. Frivillig: utan den får rösten
+         * `colorScheme.errorContainer`/`onErrorContainer`.
+         */
+        val Negative = Tone("negative")
     }
 }
 
