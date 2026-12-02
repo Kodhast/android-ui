@@ -10,6 +10,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 
 /**
  * Temat som komponenterna läser: Material 3 Expressive med appens [colorScheme], [typeScale] och
@@ -77,6 +78,17 @@ object AppTheme {
     @Composable
     @ReadOnlyComposable
     fun tone(tone: Tone): ToneColors = extendedColors.tone(tone)
+}
+
+/**
+ * Innehållet i ett kort med [padding] luft mellan kant och innehåll: [AppTheme.shapes] ger där rader med hörn som
+ * följer kortets kurva ([AppShapes.insideCard]). Kortet (`AppCard`) sätter det själv.
+ */
+@Composable
+fun InsideCard(padding: Dp, content: @Composable () -> Unit) {
+    val shapes = LocalAppShapes.current
+    val inner = remember(shapes, padding) { shapes.insideCard(padding) }
+    CompositionLocalProvider(LocalAppShapes provides inner, content = content)
 }
 
 private val DefaultShapes = AppShapes()

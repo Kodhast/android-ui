@@ -61,6 +61,23 @@ class AppThemeTest {
     }
 
     @Test
+    fun `inuti ett kort följer radernas hörn kortets kurva och utanför är de som förut`() {
+        var outside: AppShapes? = null
+        var inside: AppShapes? = null
+        rule.setContent {
+            AppTheme(lightColorScheme(), extended, scale) {
+                outside = AppTheme.shapes
+                InsideCard(12.dp) { inside = AppTheme.shapes }
+            }
+        }
+        rule.waitForIdle()
+        assertEquals(RoundedCornerShape(18.dp), outside!!.row)
+        assertEquals(RoundedCornerShape(10.dp), inside!!.row)
+        assertEquals(outside!!.card, inside!!.card)
+        assertEquals(RoundedCornerShape(0.dp), AppShapes().insideCard(30.dp).row)
+    }
+
+    @Test
     fun `appen kan ge egna namngivna stilar`() {
         val own = AppTypography.from(scale).copy(button = scale.labelLarge.copy(fontSize = 99.sp))
         var button: Float? = null

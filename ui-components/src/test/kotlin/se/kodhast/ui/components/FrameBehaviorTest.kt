@@ -454,7 +454,7 @@ class FrameBehaviorTest {
     }
 
     @Test
-    fun `avståndet mellan detaljens sektioner är Spacing m som standard och appens via LocalDetailSectionGap`() {
+    fun `avståndet mellan detaljens sektioner är Spacing l som standard och appens via LocalDetailSectionGap`() {
         var gap: Dp? by mutableStateOf(null)
         fun between() = rule.onNodeWithText("Andra").getBoundsInRoot().top - rule.onNodeWithText("Första").getBoundsInRoot().bottom
         rule.setContent {
@@ -468,9 +468,9 @@ class FrameBehaviorTest {
                 gap?.let { CompositionLocalProvider(LocalDetailSectionGap provides it) { detail() } } ?: detail()
             }
         }
-        assertEquals(Spacing.m, between())
-        gap = Spacing.l
-        rule.waitForIdle()
         assertEquals(Spacing.l, between())
+        gap = Spacing.m
+        rule.waitForIdle()
+        assertEquals(Spacing.m, between())
     }
 }

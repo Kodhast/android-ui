@@ -142,6 +142,7 @@ import se.kodhast.ui.components.SectionHeader
 import se.kodhast.ui.components.SegmentWidth
 import se.kodhast.ui.components.SelectField
 import se.kodhast.ui.components.SettingsCard
+import se.kodhast.ui.components.SettingsGroup
 import se.kodhast.ui.components.SettingsPage
 import se.kodhast.ui.components.ShareBar
 import se.kodhast.ui.components.SignInScreen
@@ -792,10 +793,8 @@ private fun Frames() {
     GroupLabel("SettingsPage")
     Box(Modifier.fillMaxWidth().height(FRAME_HEIGHT)) {
         SettingsPage("Inställningar", onBack = {}) {
-            GroupLabel("Packlista")
-            SettingsCard { SwitchRow("Flytta avprickade sist", checked = true, onCheckedChange = {}) }
-            GroupLabel("Om")
-            AboutCard(appName(), "1.0 (bygge 1)")
+            SettingsGroup("Packlista") { SettingsCard { SwitchRow("Flytta avprickade sist", checked = true, onCheckedChange = {}) } }
+            SettingsGroup("Om") { AboutCard(appName(), "1.0 (bygge 1)") }
         }
     }
     GroupLabel("EntityDetailScreen")

@@ -70,13 +70,23 @@ class FormPartsScreenshotTest {
     fun `SettingsPage - med kort och fel`() = captureLightAndDark("SettingsPage_standard") {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             SettingsPage("Inställningar", onBack = {}) {
-                GroupLabel("Konto")
-                SettingsCard(error = "Ingen anslutning just nu. Försök igen.") {
-                    SampleRow("Anna Lind", subtitle = "anna.lind@exempel.se")
+                SettingsGroup("Konto") {
+                    SettingsCard(error = "Ingen anslutning just nu. Försök igen.") {
+                        SampleRow("Anna Lind", subtitle = "anna.lind@exempel.se")
+                    }
                 }
-                GroupLabel("Packlista")
-                SettingsCard { SwitchRow("Flytta avprickade sist", checked = true, onCheckedChange = {}) }
+                SettingsGroup("Packlista") {
+                    SettingsCard { SwitchRow("Flytta avprickade sist", checked = true, onCheckedChange = {}) }
+                }
             }
+        }
+    }
+
+    @Test
+    fun `SettingsGroup - etiketten nära sitt kort`() = captureLightAndDark("SettingsGroup_standard") {
+        SampleSheet {
+            SettingsGroup("Utseende") { SettingsCard { SampleRow("Tema", subtitle = "Följ telefonen") } }
+            SettingsGroup("Data") { SettingsCard { SampleRow("Exportera", subtitle = "Spara hushållet som en fil") } }
         }
     }
 

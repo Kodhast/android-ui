@@ -57,7 +57,7 @@ fun StatPill(
         Modifier.heightIn(min = TOUCH_TARGET).clickable(source, LocalIndication.current, onClickLabel = onClickLabel ?: action, role = Role.Button, onClick = onClick)
     }
     Row(
-        modifier.pressable(AppTheme.shapes.row, source.takeIf { onClick != null }).background(colors.container).then(interaction).padding(horizontal = Spacing.l, vertical = Spacing.m),
+        modifier.pressable(AppTheme.shapes.tile, source.takeIf { onClick != null }).background(colors.container).then(interaction).padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m)
     ) {

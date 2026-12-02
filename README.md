@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.7.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.8.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.7.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.7.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.8.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.8.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -374,11 +374,12 @@ fel från en åtgärd i just det kortet sist i sig.
 
 ```kotlin
 SettingsPage(stringResource(R.string.tab_settings), onBack = onBack) {
-    GroupLabel(stringResource(R.string.settings_account))
-    SettingsCard(error = state.error?.takeIf { it.section == Account }?.let { stringResource(it.error.toMessage()) }) {
-        AccountRow(user.name, user.email, user.photoUrl)
-        AppDivider()
-        SignOutRow(stringResource(R.string.app_name), onSignOut = { onEvent(SettingsEvent.SignOut) })
+    SettingsGroup(stringResource(R.string.settings_account)) {
+        SettingsCard(error = state.error?.takeIf { it.section == Account }?.let { stringResource(it.error.toMessage()) }) {
+            AccountRow(user.name, user.email, user.photoUrl)
+            AppDivider()
+            SignOutRow(stringResource(R.string.app_name), onSignOut = { onEvent(SettingsEvent.SignOut) })
+        }
     }
     …
 }
@@ -497,7 +498,7 @@ inte använder ramen rätt.
 | `AppBottomSheet` | Ark med rubrik; innehållet rullar alltid. `error` (`UiError`), `dirty` ("Släng ändringar?" vid bakåt, svep och tryck utanför), `canDismiss`, `hide`, `footer` (knappraden står fast i botten), `subtitle` (en rad under rubriken) | Dagbokens parametrar; ReseApotekets rullning gäller också med `footer`; `subtitle` från ReseApoteket (#75) |
 | `AppButton` | Den enda knappen, standard tonad (`Secondary`); den fyllda `Primary` sätts uttryckligen för vyns primära handling och märks med semantiken `PrimaryAction` (D-3, 4.0.0). Varianter: Primary, Secondary, Outlined, Text, Destructive, DestructiveText (Radera sist bland en rads åtgärder, 3.9.0); `loading` (snurra, eller Kodhäst-prickarna med `AppBrandStyle.dotLoading`), `compact`, `contentDescription`. Appens knappstil `AppButtonStyle(minHeight, morph, secondaryTone)` sätts en gång med `LocalAppButtonStyle` (eller parametern `style`); `AppButtonDefaults.MinHeight` 56 dp / `CompactHeight` 40 dp | Fonder: `AppButtonStyle(minHeight = 40.dp, morph = true, secondaryTone = Tone.Primary)`; standard bevarar ReseApoteket och Dagboken |
 | `AppCalendar` | Månadskalendern: `month`, `onMonthChange`, `marked` (punkt), `selectedDate` (fylld primärfärg i `shapes.row`), `onDateClick`, `today` (punkt i `secondary` med ring i `progressDone.outline`), `dimFuture` (framtiden nedtonad och ovalbar, pilen till nästa månad stängd). TalkBack läser datum, "idag" och "har poster". `DayMarkerDot` och `dayDescription` är samma markering och uppläsning för en datumremsa | Flyttad från Dagbokens `DagbokenCalendar` och `DayMarker` (#68); ser ut som förut, men med `dimFuture` stängs nu också pilen till månaden efter idag |
-| `AppCard` | Kortet: `tone`, `contentColor` (standard `null`: ärver omgivande `LocalContentColor`; Dagboken `onSurface`), `onClick` (hela kortet en nod). Appens kortstil `AppCardStyle(border, padding, segmentGap, contentSpacing)` med `LocalAppCardStyle` (eller `style`); ett tonat kort har ingen kontur | ReseApotekets `ApotekCard` heter nu `AppCard`. Fonder: kontur 1 dp `outlineVariant`, `padding = Spacing.l`, `contentSpacing = 0.dp`; Filled/Error är Fonders egna toner |
+| `AppCard` | Kortet: `tone`, `contentColor` (standard `null`: ärver omgivande `LocalContentColor`; Dagboken `onSurface`), `onClick` (hela kortet en nod) och `onLongClick`/`onLongClickLabel` (långtryck på samma nod, samma tryckeffekt). Appens kortstil `AppCardStyle(border, padding, segmentGap, contentSpacing)` med `LocalAppCardStyle` (eller `style`); ett tonat kort har ingen kontur | ReseApotekets `ApotekCard` heter nu `AppCard`. Fonder: kontur 1 dp `outlineVariant`, `padding = Spacing.l`, `contentSpacing = 0.dp`; Filled/Error är Fonders egna toner |
 | `AppDivider` | Avdelare mellan rader i ett kort | – |
 | `AppFilterChip` | Filterchip; `icon`, `onLongClick`, `value` (värde efter etiketten), `emphasized` (det aktiva bland flera valda), `pending` (`ChipPending`: väntande läge, tonat med streckad kant, ikon och tilläggstext) | `chipColors()` är publik för egna chips |
 | `AppFloatingToolbar` | Toppnivånavigeringen: flytande flikar; `action` (`ToolbarAction`, huvudknapp i `secondary` till höger – Dagboken; med `menu: List<AppMenuItem>` fäller knappen ut en meny och läses "Hopfälld"/"Utfälld" – Fonders plusknapp), `style: ToolbarStyle`, `actionMenu: ActionMenuStyle` och `actionColor: ActionColor` (huvudknappens färg, `Secondary` eller `Tertiary`; standard ur `AppBrandStyle`; se Sidfoten), `ToolbarItem.badgeCount` (märke med antal i `secondary` på en ovald flik, läses "Beslut, 3 nya" – Fonder). `LocalBottomClearance`, `FloatingToolbarClearance`, `NoBottomClearance` | – |
@@ -560,7 +561,7 @@ inte använder ramen rätt.
 | `KeyFigure` | Ett nyckeltal: `value` stort (`bigNumber`) och `label` under, båda i `tone`s innehållsfärg | Flyttad från Dagbokens `DayDoneCard` (#76) |
 | `LabeledGroup` | Etikett, hjälptext och innehåll; `helperAbove` (Dagboken) | – |
 | `LeadingSlot` | 48 dp-ruta för det ledande elementet, så att titlarna linjerar; `TOUCH_TARGET` (48 dp) är den minsta tryckytan för apparnas egna klickbara ytor | – |
-| `MoreChip` | "Fler (N)" sist i en `ChipRow`: `AppFilterChip` med `ic_expand_more` som öppnar `AppMenuPopup` med `items` (det som inte står som egna chips). `label` är appens text med antalet; inga `items` → inget chip; `canOpen = false` gör trycket verkningslöst men chipet nåbart (en tidigare dag) | Ny (5.7.0); Dagbokens "Fler" bland vid behov och "Fler symptom" (Dagboken #483) |
+| `MoreChip` | "Fler (N)" sist i en `ChipRow`: `AppFilterChip` med `ic_expand_more` som öppnar `AppMenuPopup` med `items` (det som inte står som egna chips). `label` är appens text med antalet; inga `items` → inget chip; `canOpen = false` gör trycket verkningslöst men chipet nåbart (en tidigare dag) | Ny (5.8.0); Dagbokens "Fler" bland vid behov och "Fler symptom" (Dagboken #483) |
 | `rememberReducedMotion()`, `Modifier.blockInput(block)` | Om systemets animationer är avstängda; låser beröring medan `block` är sant | – |
 | `LoadingDialog` | Blockerande väntan som inte går att stänga: laddningsindikatorn (som `AppLoading`, prickarna med `dotLoading`) bredvid `title` och `message`, i kortens färg och form; TalkBack läser texten när den visas. Bara för något användaren startat och måste invänta – bakgrundsarbete visas med sidhuvudets prickar | Flyttad från Fonder (#85), där den stod med indikatorn ovanför texten |
 | `LoadErrorState` | Läsfel med "Försök igen" (bara om `retryable`) | Tar `UiError` |
@@ -580,7 +581,8 @@ inte använder ramen rätt.
 | `SectionHeader` | Sektionsrubrik med antal; `countTone`; laddningsindikator med `working`; med `AppBrandStyle(sectionDots = true)` två prickar i `primary` före titeln när ikonrutan saknas; titeln högst två rader brutna mellan ord, ett ord som inte ryms kortas med "…" och visar hela titeln i en bubbla vid långt tryck (som `ItemRow`) | – |
 | `SectionFoldout` | `Foldout` med `SectionHeader` i titelraden: `icon`, `count`, `tone`, `countTone`, `trailing` (t.ex. en tonad lägg till-knapp, `AppIconButton(…, variant = IconButtonVariant.Tonal)`), `emptyText` (tomraden som i en listgrupp) | Flyttad från Dagboken (#46); `trailing` är ny (ReseApotekets persondetalj); `emptyText` från ReseApoteket (#75) |
 | `SettingsCard` | Kort på en inställningssida; `error` visas sist i kortet, där åtgärden gjordes | Flyttad från ReseApoteket (#75) |
-| `SettingsPage` | Inställningssidans ram: liten topprad med `title` och `onBack`, innehållet rullar med toppraden, `GroupLabel` + kort med samma marginal och avstånd, luft för flikraden sist | Flyttad från ReseApoteket (#75) |
+| `SettingsGroup` | En grupp på inställningssidan: `GroupLabel` 8 över sitt kort, så att etiketten hör till kortet under | Nytt (#145) |
+| `SettingsPage` | Inställningssidans ram: liten topprad med `title` och `onBack`, innehållet rullar med toppraden, grupper (`SettingsGroup`) med 16 emellan, luft för flikraden sist | Flyttad från ReseApoteket (#75); 16 mellan grupperna (#145) |
 | `ShareBar` | En andel av en helhet: `label` och `value` (appens formatering) ovanför `AppProgress`-spåret fyllt till `fraction`; `target` ritar ett målstreck i `targetColor` (standard `secondary`) och med `targetValue` blir texten "52,0 % · mål 45,0 %"; `color` (standard `primary`, en restpost t.ex. `outline`). Läses som en enhet med andelen som framsteg | Fonders `ExposureBar` (#85): spåret har bibliotekets höjd (8 dp, förut 10) och färg (`ExtendedColors.track`) |
 | `SignInScreen` | Inloggningen i hela skärmen: `appIcon`, `appName`, `welcome`, `note`, knappen "Logga in med Google" (`AppButton` med inloggningsikonen), `busy` ("Loggar in …", spärrad), `error` en gång som meddelande ovanför knappen (`onErrorShown`), `onSignIn` | Flyttad från ReseApoteket och Dagboken (#53); RA:s egna `LaunchedEffect` blir `ErrorSnackbar` |
 | `SignOutRow` | "Logga ut" med utloggningsikonen; frågar "Logga ut?" med `ConfirmDialog` innan `onSignOut`. Likadan i alla appar: bara `appName` i texten skiljer, och bekräftelseknappen är en vanlig knapp i appens färger | Flyttad från ReseApoteket och Dagboken (#54); apparnas egna texter och RA:s röda knapp försvinner (1.15.0, Mats beslut) |
@@ -665,7 +667,8 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
-| 5.7.0 | Ny `MoreChip` (Dagboken #483): "Fler (N)"-chipet med meny sist i en chipsrad, flyttat ur Dagbokens vid behov-kort så att symptomkortets "Fler symptom (N)" blir samma komponent. Nya skärmdumpar `MoreChip_chipsrad` och `MoreChip_meny`. Testrättning: `DatePicker_djup` visar december 2020 i stället för 2026, eftersom väljaren ringar in dagens datum och bilden annars ändrades med kalendern |
+| 5.8.0 | Ny `MoreChip` (Dagboken #483): "Fler (N)"-chipet med meny sist i en chipsrad, flyttat ur Dagbokens vid behov-kort så att symptomkortets "Fler symptom (N)" blir samma komponent. Nya skärmdumpar `MoreChip_chipsrad` och `MoreChip_meny` |
+| 5.7.0 | Kort lika i alla appar (#145, Mats 2026-12-02): 16 mellan kort överallt (D-1) – mellan grupperna i `EntityListScreen` och under dess `header`, `LocalDetailSectionGap` standard `Spacing.l` (var `m`), 16 mellan grupperna i `SettingsPage`; nya `SettingsGroup` (etiketten 8 över sitt kort) och `AppCard`/`CardSegment(onLongClick, onLongClickLabel)` (Dagbokens postkort). Rader i kort får hörn som följer kortets kurva: kortets radie minus luften (22 − 12 = 10, samma centrum) via nya `InsideCard`/`AppShapes.insideCard` i `ui-theme`, som `AppCard` sätter själv – raderna, svepet och utfällningarna i ett kort; rader utanför kort behåller 18. Ny form `AppShapes.tile` (18, `"tile"` i `tokens.json`) för rutor som inte är rader – kalenderns och datumremsans dag, `ValueTile`, `StatPill` – så att de inte ändras i ett kort. `DatePicker_djup` visar en passerad månad, så att Materials ring runt dagens datum inte gör bilden beroende av dagen provet körs. Omtagna skärmdumpar där kort står under varandra eller har rader med egen yta |
 | 5.6.0 | Ny version som snackbar (#142, Mats 2026-12-01): `AppUpdateSnackbar` visar "Ny version X finns · Hämta" en gång per version (lång tid, Hämta öppnar APK:n som `AboutCard`), och `AppNavHost` visar den när appen satt `LocalAppUpdate` – apparna får den utan egen kod. Ny skärmdump `AppUpdateSnackbar_ny_version` |
 | 5.5.0 | Den gemensamma röstknappen (#138; mockupen K1 godkänd 2026-12-01 "Kör på k1"): nya `VoteButton`, `VoteMark`, `Vote`, `VoteLabels` och `VoteColors`; nya frivilliga toner `Tone.Positive` och `Tone.Negative` och formen `AppShapes.voteTile` (25 %, `"25%"` i `tokens.json`) i `ui-theme` (utan dem positiv i primärtonen och negativ i `errorContainer`); Kodhästs egna ikoner `ic_vote_none`, `ic_vote_up`, `ic_vote_neutral`, `ic_vote_down` i `icons/kodhast/`, genererade av `IconsTest` som Lucides (fyllda delar med `fill="currentColor"`) och i `icons.svg`. Omtagen `IconCatalog_alla` (de fyra nya ikonerna); nya `VoteButton_lagen`, `VoteButton_meny`, `VoteButton_egna_farger`, `VoteMark_lagen` |
 | 5.4.0 | Ikonernas rörelser (#136, del 2 av #134; mockupen godkänd 2026-12-01: Diskret, papperskorg B), svar på något användaren gjort och stilla med "Ta bort animationer": plusset i FAB-menyn vrids till ett kryss när menyn öppnas; `SwitchRow(icon)` (ny parameter) – ikonen ringer en gång när växeln slås på; `FavoriteStar` studsar när den blir favorit; `SwipeToDelete` – förbi gränsen blir bakgrunden helröd och papperskorgen växer och skakar (`SwipeBackground(armed, armedColors)`, nya parametrar); dra-ned med `dotLoading` visar uppdatera-ikonen som vrids med dragningen och snurrar under uppdateringen, i stället för prickarna (sidhuvudets prickar oförändrade). Omtagna `AppFloatingToolbar_fabmeny*` (krysset är plusset vridet, lite mindre) och `AppPullToRefresh_prickar`; nya `SwitchRow_ikon` och `SwipeBackground_radera_gransen` |
