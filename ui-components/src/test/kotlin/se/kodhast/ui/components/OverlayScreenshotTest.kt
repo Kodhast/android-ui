@@ -39,6 +39,19 @@ class OverlayScreenshotTest {
     @get:Rule
     val rule = createComposeRule()
 
+    @Test
+    fun `MoreChip - menyn öppen`() = rule.captureScreenLightAndDark(
+        "MoreChip_meny",
+        open = { onNodeWithText("Fler symptom (3)").clickWithoutRipple() }
+    ) {
+        Background {
+            ChipRow {
+                AppFilterChip("Huvudvärk", selected = true, onClick = {})
+                MoreChip("Fler symptom (3)", listOf("Yrsel", "Trötthet", "Ont i magen").map { AppMenuItem(it, onClick = {}) })
+            }
+        }
+    }
+
     @Composable
     private fun Background(content: @Composable () -> Unit) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(Spacing.l)) { content() }

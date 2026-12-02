@@ -25,6 +25,17 @@ import se.kodhast.ui.theme.AppTheme
 class ChoiceScreenshotTest {
 
     @Test
+    fun `MoreChip - sist i chipsraden`() = captureLightAndDark("MoreChip_chipsrad") {
+        SampleSheet {
+            ChipRow {
+                AppFilterChip("Huvudvärk", selected = true, onClick = {}, value = "4", emphasized = true)
+                AppFilterChip("Illamående", selected = false, onClick = {})
+                MoreChip("Fler symptom (3)", listOf("Yrsel", "Trötthet", "Ont i magen").map { AppMenuItem(it, onClick = {}) })
+            }
+        }
+    }
+
+    @Test
     fun `AppFilterChip - lägen`() = captureLightAndDark("AppFilterChip_lagen") {
         SampleSheet {
             ChipRow {

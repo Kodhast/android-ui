@@ -126,6 +126,7 @@ import se.kodhast.ui.components.LoadErrorState
 import se.kodhast.ui.components.LoadingDialog
 import se.kodhast.ui.components.MakerMark
 import se.kodhast.ui.components.MessageSnackbar
+import se.kodhast.ui.components.MoreChip
 import se.kodhast.ui.components.MorphingCheck
 import se.kodhast.ui.components.NoteCard
 import se.kodhast.ui.components.NoteIndicator
@@ -424,6 +425,10 @@ private fun Fields() {
     ChipRow {
         listOf("Alla", "Mediciner", "Aktiviteter", "Övrigt").forEachIndexed { i, label -> AppFilterChip(label, selected = i == filter, onClick = { filter = i }) }
         AppFilterChip("Arkiverade", selected = false, onClick = {}, enabled = false)
+    }
+    ChipRow {
+        AppFilterChip("Huvudvärk", selected = true, onClick = {})
+        MoreChip("Fler symptom (2)", listOf(AppMenuItem("Yrsel", {}), AppMenuItem("Trötthet", {})))
     }
     ExampleChips(listOf("D-vitamin", "Omega-3", "Magnesium"), {}, chosen = "D-vitamin")
     var theme by remember { mutableIntStateOf(2) }

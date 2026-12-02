@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.7.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.8.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.7.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.7.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.8.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.8.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -561,6 +561,7 @@ inte använder ramen rätt.
 | `KeyFigure` | Ett nyckeltal: `value` stort (`bigNumber`) och `label` under, båda i `tone`s innehållsfärg | Flyttad från Dagbokens `DayDoneCard` (#76) |
 | `LabeledGroup` | Etikett, hjälptext och innehåll; `helperAbove` (Dagboken) | – |
 | `LeadingSlot` | 48 dp-ruta för det ledande elementet, så att titlarna linjerar; `TOUCH_TARGET` (48 dp) är den minsta tryckytan för apparnas egna klickbara ytor | – |
+| `MoreChip` | "Fler (N)" sist i en `ChipRow`: `AppFilterChip` med `ic_expand_more` som öppnar `AppMenuPopup` med `items` (det som inte står som egna chips). `label` är appens text med antalet; inga `items` → inget chip; `canOpen = false` gör trycket verkningslöst men chipet nåbart (en tidigare dag) | Ny (5.8.0); Dagbokens "Fler" bland vid behov och "Fler symptom" (Dagboken #483) |
 | `rememberReducedMotion()`, `Modifier.blockInput(block)` | Om systemets animationer är avstängda; låser beröring medan `block` är sant | – |
 | `LoadingDialog` | Blockerande väntan som inte går att stänga: laddningsindikatorn (som `AppLoading`, prickarna med `dotLoading`) bredvid `title` och `message`, i kortens färg och form; TalkBack läser texten när den visas. Bara för något användaren startat och måste invänta – bakgrundsarbete visas med sidhuvudets prickar | Flyttad från Fonder (#85), där den stod med indikatorn ovanför texten |
 | `LoadErrorState` | Läsfel med "Försök igen" (bara om `retryable`) | Tar `UiError` |
@@ -666,6 +667,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.8.0 | Ny `MoreChip` (Dagboken #483): "Fler (N)"-chipet med meny sist i en chipsrad, flyttat ur Dagbokens vid behov-kort så att symptomkortets "Fler symptom (N)" blir samma komponent. Nya skärmdumpar `MoreChip_chipsrad` och `MoreChip_meny` |
 | 5.7.0 | Kort lika i alla appar (#145, Mats 2026-12-02): 16 mellan kort överallt (D-1) – mellan grupperna i `EntityListScreen` och under dess `header`, `LocalDetailSectionGap` standard `Spacing.l` (var `m`), 16 mellan grupperna i `SettingsPage`; nya `SettingsGroup` (etiketten 8 över sitt kort) och `AppCard`/`CardSegment(onLongClick, onLongClickLabel)` (Dagbokens postkort). Rader i kort får hörn som följer kortets kurva: kortets radie minus luften (22 − 12 = 10, samma centrum) via nya `InsideCard`/`AppShapes.insideCard` i `ui-theme`, som `AppCard` sätter själv – raderna, svepet och utfällningarna i ett kort; rader utanför kort behåller 18. Ny form `AppShapes.tile` (18, `"tile"` i `tokens.json`) för rutor som inte är rader – kalenderns och datumremsans dag, `ValueTile`, `StatPill` – så att de inte ändras i ett kort. `DatePicker_djup` visar en passerad månad, så att Materials ring runt dagens datum inte gör bilden beroende av dagen provet körs. Omtagna skärmdumpar där kort står under varandra eller har rader med egen yta |
 | 5.6.0 | Ny version som snackbar (#142, Mats 2026-12-01): `AppUpdateSnackbar` visar "Ny version X finns · Hämta" en gång per version (lång tid, Hämta öppnar APK:n som `AboutCard`), och `AppNavHost` visar den när appen satt `LocalAppUpdate` – apparna får den utan egen kod. Ny skärmdump `AppUpdateSnackbar_ny_version` |
 | 5.5.0 | Den gemensamma röstknappen (#138; mockupen K1 godkänd 2026-12-01 "Kör på k1"): nya `VoteButton`, `VoteMark`, `Vote`, `VoteLabels` och `VoteColors`; nya frivilliga toner `Tone.Positive` och `Tone.Negative` och formen `AppShapes.voteTile` (25 %, `"25%"` i `tokens.json`) i `ui-theme` (utan dem positiv i primärtonen och negativ i `errorContainer`); Kodhästs egna ikoner `ic_vote_none`, `ic_vote_up`, `ic_vote_neutral`, `ic_vote_down` i `icons/kodhast/`, genererade av `IconsTest` som Lucides (fyllda delar med `fill="currentColor"`) och i `icons.svg`. Omtagen `IconCatalog_alla` (de fyra nya ikonerna); nya `VoteButton_lagen`, `VoteButton_meny`, `VoteButton_egna_farger`, `VoteMark_lagen` |
