@@ -194,10 +194,12 @@ class DepthScreenshotTest {
         }
     }
 
+    // Ett datum i en månad som har passerat: väljaren ringar in dagens datum, så en månad nära i dag gav en bild som
+    // ändrades med kalendern.
     @Test
     fun `datumväljaren med djup`() = rule.captureScreenLightAndDark("DatePicker_djup", open = { onNode(hasClickAction()).clickWithoutRipple() }, depth = true) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(Spacing.l)) {
-            DateField("Avresa", LocalDate(2026, 12, 19), {})
+            DateField("Avresa", LocalDate(2020, 12, 19), {})
         }
     }
 

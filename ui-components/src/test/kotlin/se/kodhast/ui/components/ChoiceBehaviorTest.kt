@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
@@ -211,5 +212,30 @@ class ChoiceBehaviorTest {
         rule.onNodeWithContentDescription("Färg: blå").assertIsSelected()
         rule.onNodeWithContentDescription("Färg: grön").performClick()
         assertEquals("#7A9A3C", selected)
+    }
+
+    @Test
+    fun `MoreChip öppnar menyn och ett val stänger den`() {
+        var picked: String? = null
+        val items = listOf("Yrsel", "Trötthet").map { name -> AppMenuItem(name, onClick = { picked = name }) }
+        show { ChipRow { MoreChip("Fler symptom (2)", items) } }
+        rule.onNodeWithText("Yrsel").assertDoesNotExist()
+        rule.onNodeWithText("Fler symptom (2)").assertIsNotSelected().performClick()
+        rule.onNodeWithText("Trötthet").performClick()
+        assertEquals("Trötthet", picked)
+        rule.onNodeWithText("Yrsel").assertDoesNotExist()
+    }
+
+    @Test
+    fun `MoreChip utan poster ritar ingenting`() {
+        show { ChipRow { MoreChip("Fler (0)", emptyList()) } }
+        rule.onNodeWithText("Fler (0)").assertDoesNotExist()
+    }
+
+    @Test
+    fun `MoreChip som inte får öppnas är ändå nåbart men öppnar ingen meny`() {
+        show { ChipRow { MoreChip("Fler (1)", listOf(AppMenuItem("Alvedon", onClick = {})), canOpen = false) } }
+        rule.onNodeWithText("Fler (1)").assertIsEnabled().performClick()
+        rule.onNodeWithText("Alvedon").assertDoesNotExist()
     }
 }
