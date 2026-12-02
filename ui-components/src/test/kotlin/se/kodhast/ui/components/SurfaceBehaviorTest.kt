@@ -1,6 +1,7 @@
 package se.kodhast.ui.components
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -10,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -19,10 +21,12 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -33,6 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import se.kodhast.ui.components.testing.TestTheme
 import se.kodhast.ui.components.testing.sampleNotFound
 import se.kodhast.ui.components.testing.sampleOffline
+import se.kodhast.ui.theme.AppTheme
 import se.kodhast.ui.theme.Spacing
 
 /** Ytorna: kort, rubrik, pill, tomt tillstånd och läsfel – beteende och TalkBack. */
@@ -144,5 +149,36 @@ class SurfaceBehaviorTest {
         show { LoadErrorState("Kunde inte hämta uppgifterna", sampleNotFound(), {}) }
         rule.onNodeWithText("Det finns inte längre – det kan ha raderats på en annan enhet.").assertExists()
         rule.onNodeWithText("Försök igen").assertDoesNotExist()
+    }
+
+    @Test
+    fun `ett kort med långtryck har båda åtgärderna på samma nod och kör rätt`() {
+        var clicks = 0
+        var longs = 0
+        show {
+            AppCard(onClick = { clicks++ }, onClickLabel = "Öppna", onLongClick = { longs++ }, onLongClickLabel = "Fler val") { Text("Promenad") }
+        }
+        val card = rule.onNodeWithText("Promenad", useUnmergedTree = false)
+        val config = card.fetchSemanticsNode().config
+        assertEquals("Öppna", config[SemanticsActions.OnClick].label)
+        assertEquals("Fler val", config[SemanticsActions.OnLongClick].label)
+        card.performTouchInput { longClick() }
+        card.performClick()
+        assertEquals(1, longs)
+        assertEquals(1, clicks)
+    }
+
+    @Test
+    fun `ett kort utan långtryck har ingen långtrycksåtgärd`() {
+        show { AppCard(onClick = {}) { Text("Promenad") } }
+        rule.onNodeWithText("Promenad").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnLongClick))
+    }
+
+    @Test
+    fun `rader i ett kort får hörn som följer kortets kurva`() {
+        var row: Shape? = null
+        show { AppCard { row = AppTheme.shapes.row } }
+        rule.waitForIdle()
+        assertEquals(RoundedCornerShape(10.dp), row)
     }
 }

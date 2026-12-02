@@ -139,7 +139,7 @@ private fun StripDay(
     DayTab(
         selected = selected,
         onClick = onClick,
-        shape = AppTheme.shapes.row,
+        shape = AppTheme.shapes.tile,
         modifier = modifier,
         background = if (selected) colors.primary else AppTheme.extendedColors.card,
         enabled = !future,

@@ -60,6 +60,7 @@ class TokensJsonTest {
             "radius" to mapOf(
                 "card" to num(shapes.cardRadius),
                 "row" to radius(shapes.row),
+                "tile" to radius(shapes.tile),
                 "pill" to radius(shapes.pill),
                 "field" to radius(shapes.field),
                 "menu" to radius(shapes.menu),

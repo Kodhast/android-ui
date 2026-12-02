@@ -4,7 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import se.kodhast.ui.theme.AppTheme
+import se.kodhast.ui.theme.InsideCard
 import se.kodhast.ui.theme.Spacing
 import se.kodhast.ui.theme.Tone
 
@@ -61,7 +62,8 @@ val LocalAppCardStyle = staticCompositionLocalOf { AppCardStyle() }
  * sektionston – t.ex. grönt när allt är klart. [contentColor] sätts som innehållsfärg i kortet, så
  * att ikoner utan egen färg tar kortets färg även utanför en skärmram (Dagboken: `onSurface`);
  * standard ärvs den omgivande. Med [onClick] är hela kortet en knapp som TalkBack läser som en nod,
- * med [onClickLabel] som vad ett tryck gör ("Öppna"; `null` ger systemets standard). [style] är appens kortstil (kontur, luft), standard [LocalAppCardStyle]. Med temats djup får kortet en
+ * med [onClickLabel] som vad ett tryck gör ("Öppna"; `null` ger systemets standard). [onLongClick] (bara med [onClick])
+ * ger kortet ett långtryck, t.ex. en meny, med [onLongClickLabel] som TalkBacks text; samma tryckeffekt som klicket. [style] är appens kortstil (kontur, luft), standard [LocalAppCardStyle]. Med temats djup får kortet en
  * mjuk skugga och en hårfin kant (inte ett tonat kort, och inte om stilen har en egen kontur), och ett klickbart
  * kort krymper lite nedtryckt. Med temats `cardSheen` får samma kort ett svagt skimmer upptill.
  */
@@ -73,6 +75,8 @@ fun AppCard(
     onClick: (() -> Unit)? = null,
     style: AppCardStyle = LocalAppCardStyle.current,
     onClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     CardSegment(
@@ -84,6 +88,8 @@ fun AppCard(
         onClick = onClick,
         style = if (tone == null) style else style.copy(border = null),
         onClickLabel = onClickLabel,
+        onLongClick = onLongClick,
+        onLongClickLabel = onLongClickLabel,
         content = content
     )
 }
@@ -91,7 +97,7 @@ fun AppCard(
 /**
  * En bit av ett [AppCard] – samma yta, hörn och luft. Lata listor (`EntityListScreen`) bygger ett
  * kort av flera bitar, en per rad, så att varje rad är ett eget listobjekt. [contentColor], [onClick],
- * [onClickLabel] och [style] som i [AppCard]; med en kontur dras en bit under en annan upp konturens bredd, så att
+ * [onClickLabel], [onLongClick], [onLongClickLabel] och [style] som i [AppCard]; med en kontur dras en bit under en annan upp konturens bredd, så att
  * bitarna delar en skiljelinje i stället för att rita den dubbelt.
  */
 @Composable
@@ -104,6 +110,8 @@ fun CardSegment(
     onClick: (() -> Unit)? = null,
     style: AppCardStyle = LocalAppCardStyle.current,
     onClickLabel: String? = null,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val shape = AppTheme.shapes.cardSegment(top, bottom)
@@ -138,16 +146,33 @@ fun CardSegment(
                 .background(color, shape)
                 .then(if (sheen != null) Modifier.cardSheen(shape, sheen) else Modifier)
                 .then(if (border != null) Modifier.border(border, shape) else Modifier)
-                .then(if (onClick != null) Modifier.clip(shape).clickable(interactionSource, LocalIndication.current, onClickLabel = onClickLabel, role = Role.Button, onClick = onClick) else Modifier)
+                .then(
+                    if (onClick != null) {
+                        Modifier.clip(shape).combinedClickable(
+                            interactionSource,
+                            LocalIndication.current,
+                            onClickLabel = onClickLabel,
+                            role = Role.Button,
+                            onLongClickLabel = onLongClickLabel,
+                            onLongClick = onLongClick,
+                            onClick = onClick
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
                 .padding(
                     start = style.padding,
                     end = style.padding,
                     top = if (top) style.padding else style.segmentGap,
                     bottom = if (bottom) style.padding else style.segmentGap
                 ),
-            verticalArrangement = Arrangement.spacedBy(style.contentSpacing),
-            content = content
-        )
+            verticalArrangement = Arrangement.spacedBy(style.contentSpacing)
+        ) {
+            // Rader i kortet får hörn som följer kortets kurva (samma centrum, #145).
+            val column = this
+            InsideCard(style.padding) { column.content() }
+        }
     }
     if (contentColor == null) segment() else CompositionLocalProvider(LocalContentColor provides contentColor, content = segment)
 }

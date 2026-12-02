@@ -15,8 +15,10 @@ import androidx.compose.ui.unit.dp
 data class AppShapes(
     /** Kortens hörnradie – ger [card] och [cardSegment]. */
     val cardRadius: Dp = 22.dp,
-    /** Rader och snackbars. */
+    /** Rader och snackbars. Inuti ett kort följer radernas hörn kortets kurva ([insideCard]). */
     val row: Shape = RoundedCornerShape(18.dp),
+    /** Rutor som inte är rader (kalenderns och datumremsans dag, värderutan, statpillen) – som raderna, men samma i ett kort. */
+    val tile: Shape = RoundedCornerShape(18.dp),
     /** Pills, chips och knappar – helt rundade. */
     val pill: Shape = CircleShape,
     /** Textfält – rundare än Material-standard men tydligt ett fält, inte en knapp. */
@@ -41,6 +43,12 @@ data class AppShapes(
 ) {
     /** Kortet. */
     val card: Shape = RoundedCornerShape(cardRadius)
+
+    /**
+     * Formerna inuti ett kort med [padding] luft: radernas hörn är kortets radie minus luften, så att raden och kortet
+     * delar centrum och luften är lika bred runt hela hörnet (22 − 12 = 10; android-ui #145). Används via [InsideCard].
+     */
+    fun insideCard(padding: Dp): AppShapes = copy(row = RoundedCornerShape((cardRadius - padding).coerceAtLeast(0.dp)))
 
     // De fyra bitarna skapas en gång – en lat lista ber om en för varje rad.
     private val segments = listOf(false, true).flatMap { top -> listOf(false, true).map { bottom -> segment(top, bottom) } }

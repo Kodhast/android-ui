@@ -197,7 +197,9 @@ class DepthScreenshotTest {
     @Test
     fun `datumväljaren med djup`() = rule.captureScreenLightAndDark("DatePicker_djup", open = { onNode(hasClickAction()).clickWithoutRipple() }, depth = true) {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(Spacing.l)) {
-            DateField("Avresa", LocalDate(2026, 12, 19), {})
+            // En månad som har passerat: Materials väljare ringar in dagens datum ur klockan, så en månad som kan
+            // innehålla i dag gör bilden beroende av vilken dag provet körs.
+            DateField("Avresa", LocalDate(2025, 6, 19), {})
         }
     }
 

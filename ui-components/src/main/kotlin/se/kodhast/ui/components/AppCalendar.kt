@@ -47,7 +47,7 @@ import se.kodhast.ui.theme.Spacing
 /**
  * Månadskalender: månaden som innehåller [month], veckan börjar på måndag. Dagar i [marked] får en punkt
  * ([DayMarkerDot]) och [today] den markerade punkten med ring; [selectedDate] är fylld i primärfärg i
- * `AppTheme.shapes.row`. Pilarna byter månad via [onMonthChange] (första dagen i den nya månaden). Varje dag
+ * `AppTheme.shapes.tile`. Pilarna byter månad via [onMonthChange] (första dagen i den nya månaden). Varje dag
  * är en knapp som TalkBack läser med datum, "idag" och "har poster"; dagar utanför månaden visas inte.
  * [dimFuture] tonar ner dagarna efter [today], gör dem ovalbara och stänger pilen till månaden efter
  * [today]s. Flyttad från Dagbokens `DagbokenCalendar`; standardvärdena bevarar dess utseende.
@@ -116,7 +116,7 @@ private fun MonthRow(first: LocalDate, atEnd: Boolean, onMonthChange: (LocalDate
 @Composable
 private fun DayCell(day: LocalDate, marked: Boolean, selected: Boolean, isToday: Boolean, future: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val shape = AppTheme.shapes.row
+    val shape = AppTheme.shapes.tile
     val description = dayDescription(day, isToday, marked)
     val interactionSource = remember { MutableInteractionSource() }
     // Med temats djup krymper dagen nedtryckt, och den valda lyfts som ett valt chip.
