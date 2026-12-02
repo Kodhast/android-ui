@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
@@ -230,6 +232,12 @@ class ChoiceBehaviorTest {
     fun `MoreChip utan poster ritar ingenting`() {
         show { ChipRow { MoreChip("Fler (0)", emptyList()) } }
         rule.onNodeWithText("Fler (0)").assertDoesNotExist()
+    }
+
+    @Test
+    fun `MoreChip lägger appens modifierare på chipet, så att TalkBack läser tillståndet där`() {
+        show { ChipRow { MoreChip("Fler (1)", listOf(AppMenuItem("Alvedon", onClick = {})), Modifier.semantics { stateDescription = "Loggas bara idag" }) } }
+        rule.onNodeWithText("Fler (1)").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Loggas bara idag"))
     }
 
     @Test

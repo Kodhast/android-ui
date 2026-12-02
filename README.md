@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.8.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.8.1 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.8.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.8.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.8.1")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.8.1")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -667,6 +667,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.8.1 | `MoreChip`: `modifier` läggs på chipet igen i stället för på rutan runt chip och meny, så att appens tillstånd (Dagbokens "Loggas bara idag" en tidigare dag) läses på chipet av TalkBack |
 | 5.8.0 | Ny `MoreChip` (Dagboken #483): "Fler (N)"-chipet med meny sist i en chipsrad, flyttat ur Dagbokens vid behov-kort så att symptomkortets "Fler symptom (N)" blir samma komponent. Nya skärmdumpar `MoreChip_chipsrad` och `MoreChip_meny` |
 | 5.7.0 | Kort lika i alla appar (#145, Mats 2026-12-02): 16 mellan kort överallt (D-1) – mellan grupperna i `EntityListScreen` och under dess `header`, `LocalDetailSectionGap` standard `Spacing.l` (var `m`), 16 mellan grupperna i `SettingsPage`; nya `SettingsGroup` (etiketten 8 över sitt kort) och `AppCard`/`CardSegment(onLongClick, onLongClickLabel)` (Dagbokens postkort). Rader i kort får hörn som följer kortets kurva: kortets radie minus luften (22 − 12 = 10, samma centrum) via nya `InsideCard`/`AppShapes.insideCard` i `ui-theme`, som `AppCard` sätter själv – raderna, svepet och utfällningarna i ett kort; rader utanför kort behåller 18. Ny form `AppShapes.tile` (18, `"tile"` i `tokens.json`) för rutor som inte är rader – kalenderns och datumremsans dag, `ValueTile`, `StatPill` – så att de inte ändras i ett kort. `DatePicker_djup` visar en passerad månad, så att Materials ring runt dagens datum inte gör bilden beroende av dagen provet körs. Omtagna skärmdumpar där kort står under varandra eller har rader med egen yta |
 | 5.6.0 | Ny version som snackbar (#142, Mats 2026-12-01): `AppUpdateSnackbar` visar "Ny version X finns · Hämta" en gång per version (lång tid, Hämta öppnar APK:n som `AboutCard`), och `AppNavHost` visar den när appen satt `LocalAppUpdate` – apparna får den utan egen kod. Ny skärmdump `AppUpdateSnackbar_ny_version` |
