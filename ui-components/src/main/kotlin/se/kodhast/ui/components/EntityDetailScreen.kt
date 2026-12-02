@@ -35,10 +35,10 @@ import se.kodhast.ui.theme.AppTheme
 import se.kodhast.ui.theme.Spacing
 
 /**
- * Avståndet mellan sektionerna i [EntityDetailScreen] (parametern `sectionGap`). Standard `Spacing.m`
- * (ReseApoteket); Dagboken sätter `Spacing.l` en gång i sitt tema.
+ * Avståndet mellan sektionerna i [EntityDetailScreen] (parametern `sectionGap`). Standard `Spacing.l`, samma som
+ * mellan kort överallt (designregel D-1, android-ui #145).
  */
-val LocalDetailSectionGap = compositionLocalOf { Spacing.m }
+val LocalDetailSectionGap = compositionLocalOf { Spacing.l }
 
 /** Huvudet överst i en detaljskärm: bild ([EntityDetailScreen]s `leading`), namn och en rad under. */
 data class DetailHeader(val title: String, val subtitle: String? = null)

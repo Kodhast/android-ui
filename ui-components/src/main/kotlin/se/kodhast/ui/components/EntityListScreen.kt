@@ -215,7 +215,7 @@ fun <T> EntityListScreen(
 
                     ListUiState.Empty -> if (groups.isNotEmpty()) {
                         val card: @Composable () -> Unit = {
-                            header?.let { Box(Modifier.padding(bottom = Spacing.m)) { it() } }
+                            header?.let { Box(Modifier.padding(bottom = Spacing.l)) { it() } }
                             val actions = add != null || empty.actions.isNotEmpty() || empty.examples.isNotEmpty()
                             AppCard { EmptyState(empty.icon, empty.title, empty.message, compact = true, action = if (actions) ({ EmptyActions(empty, add, null) }) else null) }
                         }
@@ -303,9 +303,9 @@ private fun <T> ListContent(
             state = listState,
             contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = Spacing.xs, bottom = bottomPadding)
         ) {
-            header?.let { item(key = "list-header", contentType = "list-header") { Box(Modifier.padding(bottom = Spacing.m)) { it() } } }
+            header?.let { item(key = "list-header", contentType = "list-header") { Box(Modifier.padding(bottom = Spacing.l)) { it() } } }
             groups.forEachIndexed { index, (head, rows) ->
-                if (index > 0) item(key = "gap:$index", contentType = "gap") { Spacer(Modifier.height(Spacing.m)) }
+                if (index > 0) item(key = "gap:$index", contentType = "gap") { Spacer(Modifier.height(Spacing.l)) }
                 val open = head.isOpen(ids[index], expanded)
                 val emptyText = head?.emptyText?.takeIf { rows.isEmpty() }
                 head?.let {

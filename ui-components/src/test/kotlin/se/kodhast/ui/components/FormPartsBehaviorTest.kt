@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -28,6 +29,7 @@ import org.robolectric.RobolectricTestRunner
 import se.kodhast.ui.common.EditorEvents
 import se.kodhast.ui.common.EditorUiState
 import se.kodhast.ui.components.testing.TestTheme
+import se.kodhast.ui.theme.Spacing
 
 /** ReseApotekets generella delar (android-ui #75): stegare med etikett, värderuta, okänt värde, pillrad, inställningssida, arkets underrubrik, formulärets huvud och tom sektion. */
 @RunWith(RobolectricTestRunner::class)
@@ -111,6 +113,22 @@ class FormPartsBehaviorTest {
         rule.onNodeWithText("Tema").assertIsDisplayed()
         rule.onNodeWithContentDescription("Tillbaka").performClick()
         assertEquals(1, back)
+    }
+
+    @Test
+    fun `en inställningsgrupp har etiketten nära sitt kort och 16 till nästa grupp`() {
+        show {
+            SettingsPage("Inställningar") {
+                SettingsGroup("Utseende") { SettingsCard { Text("Tema") } }
+                SettingsGroup("Data") { SettingsCard { Text("Exportera") } }
+            }
+        }
+        val label = rule.onNodeWithText("UTSEENDE").getBoundsInRoot()
+        val card = rule.onNodeWithText("Tema").getBoundsInRoot()
+        val next = rule.onNodeWithText("DATA").getBoundsInRoot()
+        val firstCardBottom = card.bottom + Spacing.m
+        assertEquals(Spacing.s + Spacing.m, card.top - label.bottom, "etiketten 8 över kortet (plus kortets luft)")
+        assertEquals(Spacing.l, next.top - firstCardBottom, "16 mellan grupperna")
     }
 
     @Test

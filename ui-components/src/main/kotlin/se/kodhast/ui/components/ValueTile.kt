@@ -27,7 +27,7 @@ fun ValueTile(label: String, value: String, modifier: Modifier = Modifier, suppo
     Column(
         modifier
             .fillMaxWidth()
-            .background(colors.container, AppTheme.shapes.row)
+            .background(colors.container, AppTheme.shapes.tile)
             .padding(horizontal = Spacing.l, vertical = Spacing.m)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(LINE_GAP)
