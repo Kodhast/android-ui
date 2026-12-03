@@ -38,10 +38,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
@@ -210,6 +212,39 @@ class DepthBehaviorTest {
         val pill = rule.onNodeWithTag(SEGMENT_INDICATOR_TAG, useUnmergedTree = true).getUnclippedBoundsInRoot()
         val chosen = rule.onNodeWithText("Per N dagar").getUnclippedBoundsInRoot()
         assertTrue((pill.left - chosen.left).value in -1f..1f && (pill.right - chosen.right).value in -1f..1f, "pillen $pill ska ligga under $chosen")
+    }
+
+    @Test
+    fun `kompakt segmentval får sex korta perioder på en smal rad utan att någon text kortas`() {
+        val periods = listOf("1 mån", "3 mån", "1 år", "3 år", "5 år", "Allt")
+        var segment by mutableIntStateOf(1)
+        show {
+            Box(Modifier.width(296.dp)) {
+                AppSegmentedChoice(periods, segment, { segment = it }, segmentWidth = SegmentWidth.FitText, compact = true)
+            }
+        }
+        periods.forEach { assertFalse(overflows(it), "\"$it\" ska få plats") }
+        rule.onNodeWithText("Allt").performClick()
+        rule.waitForIdle()
+        assertEquals(5, segment)
+        periods.forEach { assertFalse(overflows(it), "\"$it\" ska få plats efter bytet") }
+    }
+
+    @Test
+    fun `utan compact kortas perioderna på samma rad`() {
+        val periods = listOf("1 mån", "3 mån", "1 år", "3 år", "5 år", "Allt")
+        show {
+            Box(Modifier.width(296.dp)) { AppSegmentedChoice(periods, 1, {}, segmentWidth = SegmentWidth.FitText) }
+        }
+        assertTrue(periods.any { overflows(it) }, "standardläget ska inte rymma sex perioder på 296 dp")
+    }
+
+    /** Texten kortas med ellips eller bryts (hasVisualOverflow duger inte: BasicText är smalare än sitt stycke). */
+    private fun overflows(text: String): Boolean {
+        val results = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithText(text).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+        val layout = results.single()
+        return layout.lineCount > 1 || layout.isLineEllipsized(0)
     }
 
     @Test

@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,7 +62,8 @@ object ItemRowDefaults {
  * – raden öppnar en annan skärm. [inactive] tonar ner hela raden, för det som finns men inte räknas med
  * (ett pausat recept). [below] står under titel och undertext över hela radens bredd; med
  * [belowAlignsWithTitle] börjar den i linje med titeln efter en [leading] i [LeadingSlot].
- * [titleHighlight] färgmarkerar en del av titeln – det man sökt på i ett [SuggestionField].
+ * [titleHighlight] färgmarkerar en del av titeln – det man sökt på i ett [SuggestionField]. [subtitleHighlight] ger en
+ * del av undertexten en egen färg (Fonders "vinst +2 140,00 kr" i vinstens färg); resten står dämpad som vanligt.
  * [icon] är en dekorativ ikon först i raden i en [LeadingSlot] (val i ark och kort) – i stället för [leading].
  * [overline] står ovanför titeln i samma textkolumn (Fonders tillståndschip och ursprung); [titleStyle] är
  * titelns stil, standard `AppTheme.typography.itemTitle` (Fonder: en mindre titel bredvid datum och belopp).
@@ -86,7 +88,8 @@ fun ItemRow(
     @DrawableRes icon: Int? = null,
     belowAlignsWithTitle: Boolean = false,
     overline: (@Composable () -> Unit)? = null,
-    titleStyle: TextStyle = AppTheme.typography.itemTitle
+    titleStyle: TextStyle = AppTheme.typography.itemTitle,
+    subtitleHighlight: TextHighlight? = null
 ) {
     val start: (@Composable () -> Unit)? = leading ?: icon?.let { { LeadingSlot { Icon(painterResource(it), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) } } }
     val end: (@Composable () -> Unit)? = if (navigates) {
@@ -111,7 +114,8 @@ fun ItemRow(
         titleHighlight = titleHighlight,
         belowAlignsWithTitle = belowAlignsWithTitle,
         overline = overline,
-        titleStyle = titleStyle
+        titleStyle = titleStyle,
+        subtitleHighlight = subtitleHighlight
     )
 }
 
@@ -137,7 +141,8 @@ internal fun ItemRowLayout(
     belowAlignsWithTitle: Boolean = false,
     bubble: Boolean = true,
     overline: (@Composable () -> Unit)? = null,
-    titleStyle: TextStyle = AppTheme.typography.itemTitle
+    titleStyle: TextStyle = AppTheme.typography.itemTitle,
+    subtitleHighlight: TextHighlight? = null
 ) {
     val tint = AppTheme.extendedColors.rowTint
     // Bubblan finns bara när titeln faktiskt kapas – annars är långtrycket radens som vanligt.
@@ -165,7 +170,8 @@ internal fun ItemRowLayout(
                     onTitleOverflow = { truncated = it },
                     modifier = Modifier.weight(1f).inactive(textInactive),
                     overline = overline,
-                    titleStyle = titleStyle
+                    titleStyle = titleStyle,
+                    subtitleHighlight = subtitleHighlight
                 )
                 trailing?.invoke()
             }
@@ -179,12 +185,26 @@ internal fun ItemRowLayout(
 /**
  * Titel och undertext i en listrad – en gång, för [ItemRow] och appens egna kort med samma text: titeln
  * högst två rader, undertexten hela. `null` som titel ger bara undertexten. [done] stryker över och dämpar,
- * [titleHighlight] färgmarkerar en del av titeln.
+ * [titleHighlight] färgmarkerar en del av titeln, [subtitleHighlight] en del av undertexten.
  */
 @Composable
-fun ItemRowText(title: String?, subtitle: String?, modifier: Modifier = Modifier, done: Boolean = false, titleHighlight: IntRange? = null) {
-    RowText(title, subtitle, done, titleHighlight, onTitleOverflow = {}, modifier = modifier)
+fun ItemRowText(
+    title: String?,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    done: Boolean = false,
+    titleHighlight: IntRange? = null,
+    subtitleHighlight: TextHighlight? = null
+) {
+    RowText(title, subtitle, done, titleHighlight, onTitleOverflow = {}, modifier = modifier, subtitleHighlight = subtitleHighlight)
 }
+
+/**
+ * En del av en text ([range], index i texten) i en egen [color] – appens färg för det delen betyder (vinst, förlust).
+ * Ett intervall utanför texten kortas till texten; ett tomt ger ingen färg.
+ */
+@Immutable
+data class TextHighlight(val range: IntRange, val color: Color)
 
 @Composable
 private fun RowText(
@@ -195,7 +215,8 @@ private fun RowText(
     onTitleOverflow: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     overline: (@Composable () -> Unit)? = null,
-    titleStyle: TextStyle = AppTheme.typography.itemTitle
+    titleStyle: TextStyle = AppTheme.typography.itemTitle,
+    subtitleHighlight: TextHighlight? = null
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val decoration = if (done) TextDecoration.LineThrough else null
@@ -212,7 +233,10 @@ private fun RowText(
                 onTextLayout = { onTitleOverflow(it.hasVisualOverflow) }
             )
         }
-        subtitle?.let { Text(it, style = AppTheme.typography.itemSubtitle, color = muted, textDecoration = decoration) }
+        subtitle?.let {
+            val text = if (done || subtitleHighlight == null) AnnotatedString(it) else highlighted(it, subtitleHighlight.range, subtitleHighlight.color)
+            Text(text, style = AppTheme.typography.itemSubtitle, color = muted, textDecoration = decoration)
+        }
     }
 }
 
@@ -248,13 +272,13 @@ private val MIN_HEIGHT = 56.dp
 private val ACCENT_WIDTH = 4.dp
 private const val TITLE_MAX_LINES = 2
 
-/** [text] med [range] i primärfärgen; utan (eller med ett ogiltigt) intervall bara texten. */
+/** [text] med [range] i [color] (standard primärfärgen); utan (eller med ett ogiltigt) intervall bara texten. */
 @Composable
-private fun highlighted(text: String, range: IntRange?): AnnotatedString {
+private fun highlighted(text: String, range: IntRange?, color: Color = MaterialTheme.colorScheme.primary): AnnotatedString {
     val clipped = range?.let { it.first.coerceAtLeast(0)..it.last.coerceAtMost(text.lastIndex) }?.takeUnless { it.isEmpty() }
         ?: return AnnotatedString(text)
     return buildAnnotatedString {
         append(text)
-        addStyle(SpanStyle(color = MaterialTheme.colorScheme.primary), clipped.first, clipped.last + 1)
+        addStyle(SpanStyle(color = color), clipped.first, clipped.last + 1)
     }
 }

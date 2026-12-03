@@ -35,6 +35,19 @@ class RowScreenshotTest {
     @get:Rule
     val rule = createComposeRule()
 
+    /** Fonders sälj i Händelser: resultatet i undertexten i vinstens och förlustens färg. */
+    @Test
+    fun `ItemRow - färg i undertexten`() = captureLightAndDark("ItemRow_undertextfarg") {
+        SampleSheet {
+            AppCard {
+                val gain = "28 nov · Sälj · vinst +2 140,00 kr"
+                val loss = "14 nov · Sälj · förlust −1 260,00 kr"
+                ItemRow("Nordisk Teknik A", subtitle = gain, subtitleHighlight = TextHighlight(gain.indexOf("vinst")..gain.lastIndex, AppTheme.tone(Tone.Green).content))
+                ItemRow("Europa Index B", subtitle = loss, subtitleHighlight = TextHighlight(loss.indexOf("förlust")..loss.lastIndex, MaterialTheme.colorScheme.error))
+            }
+        }
+    }
+
     @Test
     fun `ItemRow - varianter`() = captureLightAndDark("ItemRow_varianter") {
         SampleSheet {

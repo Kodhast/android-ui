@@ -63,6 +63,11 @@ import se.kodhast.ui.theme.Spacing
  *
  * [segmentWidth] styr segmentens bredd i spåret med djup: lika breda (standard) eller efter textens bredd (#98),
  * för val vars texter är olika långa. Utan djup är segmenten alltid lika breda.
+ *
+ * [compact] ger plats åt fler korta val på en rad (t.ex. sex perioder: 1 mån · 3 mån · 1 år · 3 år · 5 år · Allt): mindre
+ * luft i segmenten och ingen bock – det valda syns som den upphöjda pillen. Utan djup tar Material 3:s segment bara bort
+ * bocken (luften är segmentens egen) och det valda märks bara av fyllningen; använd då hellre `compact` med djup. Standard
+ * `false` = som förut.
  */
 @Composable
 fun AppSegmentedChoice(
@@ -70,7 +75,8 @@ fun AppSegmentedChoice(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    segmentWidth: SegmentWidth = SegmentWidth.Equal
+    segmentWidth: SegmentWidth = SegmentWidth.Equal,
+    compact: Boolean = false
 ) {
     val colors = SegmentedButtonDefaults.colors(
         activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -92,7 +98,8 @@ fun AppSegmentedChoice(
                     modifier = lifted,
                     colors = colors,
                     interactionSource = interactionSource,
-                    label = { Text(label, style = AppTheme.typography.pill) }
+                    icon = if (compact) ({}) else ({ SegmentedButtonDefaults.Icon(selected) }),
+                    label = { Text(label, style = AppTheme.typography.pill, maxLines = if (compact) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis) }
                 )
             }
         }
@@ -100,7 +107,7 @@ fun AppSegmentedChoice(
     if (depth == null) {
         row(modifier)
     } else {
-        DepthTouchTarget(modifier) { SunkenSegments(options, selectedIndex, onSelect, depth.shadow, segmentWidth, it) }
+        DepthTouchTarget(modifier) { SunkenSegments(options, selectedIndex, onSelect, depth.shadow, segmentWidth, compact, it) }
     }
 }
 
@@ -127,10 +134,13 @@ private fun SunkenSegments(
     onSelect: (Int) -> Unit,
     shadow: Color,
     segmentWidth: SegmentWidth,
+    compact: Boolean,
     modifier: Modifier = Modifier
 ) {
     val shape = AppTheme.shapes.pill
-    val naturalWidths = if (segmentWidth == SegmentWidth.FitText) naturalSegmentWidths(options) else null
+    val segmentPadding = if (compact) Spacing.xs else Spacing.m
+    val checkSpace = if (compact) 0.dp else CHECK_SPACE
+    val naturalWidths = if (segmentWidth == SegmentWidth.FitText) naturalSegmentWidths(options, segmentPadding) else null
     val motion = MaterialTheme.motionScheme
     val sources = remember(options.size) { List(options.size) { MutableInteractionSource() } }
     val valid = selectedIndex in options.indices
@@ -149,7 +159,7 @@ private fun SunkenSegments(
             val sliding = if (naturalWidths == null) {
                 Modifier.slidingSegment(options.size, TRACK_PADDING) { position.value }
             } else {
-                Modifier.slidingFitSegment(naturalWidths, TRACK_PADDING) { position.value }
+                Modifier.slidingFitSegment(naturalWidths, TRACK_PADDING, checkSpace) { position.value }
             }
             Box(
                 sliding
@@ -174,12 +184,12 @@ private fun SunkenSegments(
                     .depth(shape, sources[index], raised = false)
                     .clip(shape)
                     .selectable(selected, interactionSource = sources[index], indication = ripple(), role = Role.RadioButton) { onSelect(index) }
-                    .padding(horizontal = Spacing.m),
+                    .padding(horizontal = segmentPadding),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Bocken växer fram i stället för att texten hoppar åt sidan.
-                if (check > 0f) {
+                if (!compact && check > 0f) {
                     Box(Modifier.width(CHECK_SPACE * check).clipToBounds()) {
                         Icon(
                             painterResource(R.drawable.ic_check),
@@ -206,21 +216,21 @@ private fun SunkenSegments(
                 options.forEachIndexed { index, label -> segment(index, label, Modifier.weight(1f)) }
             }
         } else {
-            FitSegmentRow(naturalWidths, TRACK_PADDING, { position.value }, Modifier.matchParentSize().selectableGroup()) {
+            FitSegmentRow(naturalWidths, TRACK_PADDING, checkSpace, { position.value }, Modifier.matchParentSize().selectableGroup()) {
                 options.forEachIndexed { index, label -> segment(index, label, Modifier) }
             }
         }
     }
 }
 
-/** Varje segments naturliga bredd i px utan bock: texten och luften. Bocken får plats i [withCheck]. */
+/** Varje segments naturliga bredd i px utan bock: texten och luften ([padding] på var sida). Bocken får plats i [withCheck]. */
 @Composable
-private fun naturalSegmentWidths(options: List<String>): List<Float> {
+private fun naturalSegmentWidths(options: List<String>, padding: Dp): List<Float> {
     val measurer = rememberTextMeasurer()
     val style = AppTheme.typography.pill
     val density = LocalDensity.current
-    return remember(options, style, density) {
-        val extra = with(density) { (Spacing.m * 2).toPx() }
+    return remember(options, style, density, padding) {
+        val extra = with(density) { (padding * 2).toPx() }
         options.map { measurer.measure(it, style, maxLines = 1).size.width + extra }
     }
 }
@@ -249,11 +259,11 @@ internal fun fitSegmentWidths(natural: List<Float>, available: Float, gap: Float
 
 /** Segmenten efter textens bredd, med [gap] emellan. Varje barn får sin bredd och spårets höjd. */
 @Composable
-private fun FitSegmentRow(naturalWidths: List<Float>, gap: Dp, position: () -> Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun FitSegmentRow(naturalWidths: List<Float>, gap: Dp, checkSpace: Dp, position: () -> Float, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier) { measurables, constraints ->
         val gapPx = gap.toPx()
         val available = if (constraints.hasBoundedWidth) constraints.maxWidth.toFloat() else Float.POSITIVE_INFINITY
-        val widths = fitSegmentWidths(withCheck(naturalWidths, position(), CHECK_SPACE.toPx()), available, gapPx)
+        val widths = fitSegmentWidths(withCheck(naturalWidths, position(), checkSpace.toPx()), available, gapPx)
         val placeables = measurables.mapIndexed { i, m -> m.measure(Constraints.fixed(widths[i].roundToInt(), constraints.maxHeight)) }
         val width = if (constraints.hasBoundedWidth) constraints.maxWidth else (widths.sum() + gapPx * (widths.size - 1)).roundToInt()
         layout(width, constraints.maxHeight) {
@@ -270,11 +280,11 @@ private fun FitSegmentRow(naturalWidths: List<Float>, gap: Dp, position: () -> F
  * Som [slidingSegment], men för segment efter textens bredd: pillen tar läge och bredd mellan segmenten den
  * glider mellan, och fortsätter rakt ut när fjädern slår över ändarna.
  */
-private fun Modifier.slidingFitSegment(naturalWidths: List<Float>, gap: Dp, position: () -> Float): Modifier = layout { measurable, constraints ->
+private fun Modifier.slidingFitSegment(naturalWidths: List<Float>, gap: Dp, checkSpace: Dp, position: () -> Float): Modifier = layout { measurable, constraints ->
     if (!constraints.hasBoundedWidth || naturalWidths.isEmpty()) return@layout measurable.measure(Constraints.fixed(0, 0)).let { layout(0, 0) {} }
     val gapPx = gap.toPx()
     val p = position()
-    val widths = fitSegmentWidths(withCheck(naturalWidths, p, CHECK_SPACE.toPx()), constraints.maxWidth.toFloat(), gapPx)
+    val widths = fitSegmentWidths(withCheck(naturalWidths, p, checkSpace.toPx()), constraints.maxWidth.toFloat(), gapPx)
     val starts = widths.runningFold(0f) { x, w -> x + w + gapPx }
     val from = if (widths.size == 1) 0 else floor(p).toInt().coerceIn(0, widths.size - 2)
     val to = minOf(from + 1, widths.size - 1)
