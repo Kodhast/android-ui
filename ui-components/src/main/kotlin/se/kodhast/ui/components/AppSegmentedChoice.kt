@@ -65,8 +65,9 @@ import se.kodhast.ui.theme.Spacing
  * för val vars texter är olika långa. Utan djup är segmenten alltid lika breda.
  *
  * [compact] ger plats åt fler korta val på en rad (t.ex. sex perioder: 1 mån · 3 mån · 1 år · 3 år · 5 år · Allt): mindre
- * luft i segmenten och ingen bock – det valda syns som den upphöjda pillen (utan djup: det ifyllda segmentet). Standard `false`
- * = som förut.
+ * luft i segmenten och ingen bock – det valda syns som den upphöjda pillen. Utan djup tar Material 3:s segment bara bort
+ * bocken (luften är segmentens egen) och det valda märks bara av fyllningen; använd då hellre `compact` med djup. Standard
+ * `false` = som förut.
  */
 @Composable
 fun AppSegmentedChoice(
@@ -98,7 +99,7 @@ fun AppSegmentedChoice(
                     colors = colors,
                     interactionSource = interactionSource,
                     icon = if (compact) ({}) else ({ SegmentedButtonDefaults.Icon(selected) }),
-                    label = { Text(label, style = AppTheme.typography.pill, maxLines = 1) }
+                    label = { Text(label, style = AppTheme.typography.pill, maxLines = if (compact) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis) }
                 )
             }
         }
