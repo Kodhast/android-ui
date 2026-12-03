@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.8.1 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.9.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.8.1")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.8.1")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.9.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.9.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -511,7 +511,7 @@ inte använder ramen rätt.
 | `AppNavHost` | Navigationsramen i `ui-navigation` (se Navigationsramen): `backStack`, `tabs`, `entryProvider`, `sync`, `onSyncErrorShown`, `action`, `onPopped`, `account` | Flyttad från ReseApoteket och Dagboken (#52); appens `onExit` behövs inte – i första flikens rot stänger systemet appen |
 | `AppMenuPopup` | Själva menyn, för egna knappar som öppnar en meny; `header` står överst med en linje under. Med temats djup en egen popup med kant och tonad skugga (3.11.0, #83) | Publik (Dagboken använder den direkt) |
 | `AppPullToRefresh` | Dra för att uppdatera runt eget rullbart innehåll, för skärmar utan ram: `refreshing`, `onRefresh` (`null` = ingen gest); samma yta och tagg (`ENTITY_REFRESH_TAG`) som i ramarna | Fonder: Översikt, Innehav, Beslut |
-| `AppSegmentedChoice` | Ett val av få alternativ (2–4, ett alltid valt) som segmentknappar; `segmentWidth = SegmentWidth.FitText` (3.10.0, #98) gör varje segment så brett som sin text och delar det som blir över lika – för val med olika långa texter. Standard `Equal` (lika breda) | ReseApoteket Mängd, Dagboken Kön och Upprepning: `FitText` |
+| `AppSegmentedChoice` | Ett val av få alternativ (2–4, ett alltid valt) som segmentknappar; `segmentWidth = SegmentWidth.FitText` (3.10.0, #98) gör varje segment så brett som sin text och delar det som blir över lika – för val med olika långa texter. Standard `Equal` (lika breda). `compact = true` (5.9.0) ger plats åt fler korta val på en rad: mindre luft och ingen bock, det valda är pillen (Fonders sex perioder i kursdiagrammet) | ReseApoteket Mängd, Dagboken Kön och Upprepning: `FitText` |
 | `AppSlider` | Skjutreglaget: `label`, heltalsvärdet (`value`, `valueRange`, `step`), `valueText` och valfri `badge` (t.ex. en nivå-`InfoPill`) ovanför spåret; `trackBrush` (standard `primary`, en skala skickar sin gradient) och `thumbColor` (ringen). Går skalan under noll utgår fyllnaden från nollan, markerad med ett streck. Minst 48 dp högt; TalkBack läser `label` och `stateDescription` (standard `valueText`) | Flyttad från Dagbokens `ValueSlider` (#76): energiskalan, nivåpillen och färgerna är parametrar som Dagboken skickar. Med djup sänkt spår och lyft knopp (#74) |
 | `AppSnackbarHost` | Den enda platsen där meddelanden visas | – |
 | `AppTextField` | Det enda textfältet; `maxLength` (`AppTextFieldDefaults.SHORT_MAX_LENGTH` 200 / `LONG_MAX_LENGTH` 2000), `maxLines`, `suffix`, `valueIsPlaceholder` | Dagboken anger `maxLength = 5000` för långa fält |
@@ -667,6 +667,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.9.0 | `AppSegmentedChoice(compact = true)`: mindre luft i segmenten och ingen bock, så att sex korta val (Fonders perioder 1 mån … Allt) får plats på en rad på 296 dp; standard `false` bevarar dagens utseende. Rubrikraden i `Foldout`/`CollapsibleHeader` klipper inte längre sitt innehåll efter radens rundade hörn – bara tryckets ripple följer hörnet – så att en rubrik som börjar i hörnet (Fonders "1. Byt till …") inte kapas. Ny skärmdump `AppSegmentedChoice_kompakt`; omtagna `Foldout_*` (en pixel i rubrikens hörn) |
 | 5.8.1 | `MoreChip`: `modifier` läggs på chipet igen i stället för på rutan runt chip och meny, så att appens tillstånd (Dagbokens "Loggas bara idag" en tidigare dag) läses på chipet av TalkBack |
 | 5.8.0 | Ny `MoreChip` (Dagboken #483): "Fler (N)"-chipet med meny sist i en chipsrad, flyttat ur Dagbokens vid behov-kort så att symptomkortets "Fler symptom (N)" blir samma komponent. Nya skärmdumpar `MoreChip_chipsrad` och `MoreChip_meny` |
 | 5.7.0 | Kort lika i alla appar (#145, Mats 2026-12-02): 16 mellan kort överallt (D-1) – mellan grupperna i `EntityListScreen` och under dess `header`, `LocalDetailSectionGap` standard `Spacing.l` (var `m`), 16 mellan grupperna i `SettingsPage`; nya `SettingsGroup` (etiketten 8 över sitt kort) och `AppCard`/`CardSegment(onLongClick, onLongClickLabel)` (Dagbokens postkort). Rader i kort får hörn som följer kortets kurva: kortets radie minus luften (22 − 12 = 10, samma centrum) via nya `InsideCard`/`AppShapes.insideCard` i `ui-theme`, som `AppCard` sätter själv – raderna, svepet och utfällningarna i ett kort; rader utanför kort behåller 18. Ny form `AppShapes.tile` (18, `"tile"` i `tokens.json`) för rutor som inte är rader – kalenderns och datumremsans dag, `ValueTile`, `StatPill` – så att de inte ändras i ett kort. `DatePicker_djup` visar en passerad månad, så att Materials ring runt dagens datum inte gör bilden beroende av dagen provet körs. Omtagna skärmdumpar där kort står under varandra eller har rader med egen yta |

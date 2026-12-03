@@ -435,6 +435,8 @@ private fun Fields() {
     AppSegmentedChoice(listOf("Ljust", "Mörkt", "System"), theme, { theme = it })
     var rule by remember { mutableIntStateOf(1) }
     AppSegmentedChoice(listOf("Fast antal", "Per resenär", "Per N dagar"), rule, { rule = it }, segmentWidth = SegmentWidth.FitText)
+    var period by remember { mutableIntStateOf(0) }
+    AppSegmentedChoice(listOf("1 mån", "3 mån", "1 år", "3 år", "5 år", "Allt"), period, { period = it }, segmentWidth = SegmentWidth.FitText, compact = true)
     var count by remember { mutableIntStateOf(7) }
     QuantityStepper(count, { count = it }, "dagar")
     var doses by remember { mutableIntStateOf(2) }

@@ -298,6 +298,18 @@ class DepthScreenshotTest {
         }
     }
 
+    /** Kompakt segmentval: sex perioder på en rad (Fonders kursdiagram), på 296 dp och 336 dp. */
+    @Test
+    fun `segmentvalet kompakt`() = captureLightAndDark("AppSegmentedChoice_kompakt", depth = true) {
+        SampleSheet {
+            val periods = listOf("1 mån", "3 mån", "1 år", "3 år", "5 år", "Allt")
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                AppSegmentedChoice(periods, 0, {}, Modifier.width(296.dp), segmentWidth = SegmentWidth.FitText, compact = true)
+                AppSegmentedChoice(periods, 1, {}, Modifier.width(336.dp), segmentWidth = SegmentWidth.FitText, compact = true)
+            }
+        }
+    }
+
     @Test
     fun `kontroller med djup`() = captureLightAndDark("Kontroller_djup", depth = true) {
         SampleSheet {

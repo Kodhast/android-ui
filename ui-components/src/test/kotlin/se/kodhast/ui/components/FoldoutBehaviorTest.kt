@@ -2,6 +2,7 @@ package se.kodhast.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -221,5 +222,23 @@ class FoldoutBehaviorTest {
         rule.onNodeWithText("Anteckning").performTouchInput { swipeLeft() }
         rule.waitForIdle()
         rule.onNodeWithText("Text").assertExists()
+    }
+
+    /**
+     * Rubrikradens rundade hörn gäller bara tryckets ripple, inte innehållet: en rubrik som börjar i radens hörn (Fonders
+     * "1. Byt till …" i Fonddetalj) fick annars hörnet bortklippt.
+     */
+    @Test
+    fun `rubrikradens rundade hörn klipper inte innehållet`() {
+        rule.setContent {
+            TestTheme {
+                Box(Modifier.background(Color.White)) {
+                    Foldout("", expanded = false, onToggle = {}, header = { Box(Modifier.size(56.dp).background(Color.Red)) }) { Text("–") }
+                }
+            }
+        }
+        rule.waitForIdle()
+        val pixels = rule.onRoot().captureToImage().toPixelMap()
+        assertEquals(Color.Red, pixels[1, 1], "innehållets övre vänstra hörn syns")
     }
 }
