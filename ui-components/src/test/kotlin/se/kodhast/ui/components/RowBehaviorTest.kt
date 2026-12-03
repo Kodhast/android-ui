@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -246,6 +247,26 @@ class RowBehaviorTest {
     fun `anteckningsikonen syns bara med text`() {
         show { NoteIndicator(" ", "Levaxin") }
         rule.onNodeWithContentDescription("Visa anteckning").assertDoesNotExist()
+    }
+
+    @Test
+    fun `en del av undertexten får sin egen färg, resten ingen, och en avklarad rad ingen alls`() {
+        val text = "28 nov · Sälj · vinst +2 140 kr"
+        val gain = text.indexOf("vinst")..text.lastIndex
+        val mark = Color(0xFF21724B)
+        show {
+            Column {
+                ItemRow("Nordisk Teknik A", subtitle = text, subtitleHighlight = TextHighlight(gain, mark))
+                ItemRow("Europa Index B", subtitle = "$text ", subtitleHighlight = TextHighlight(gain, mark), done = true)
+            }
+        }
+        fun spans(subtitle: String) = rule.onNodeWithText(subtitle, useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsProperties.Text].single().spanStyles
+        val span = spans(text).single()
+        assertEquals(mark, span.item.color)
+        assertEquals(gain.first, span.start)
+        assertEquals(text.length, span.end)
+        assertEquals(0, spans("$text ").size)
     }
 
     private companion object {
