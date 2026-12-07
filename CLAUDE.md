@@ -12,10 +12,6 @@ accessibility-compose, android-gradle-logic, implement-issue, refine-issue, rele
 
 **Svarslängd:** håll chattsvar minimala. Kod, commits och PR-beskrivningar skrivs normalt.
 
-**Ärliga svar:** säg emot när Mats har fel, och säg varför. Inget beröm för frågan, inga
-artighetsfraser, inga ursäkter, ingen utfyllnad. Säg vad som är osäkert eller inte kontrollerat.
-Ett nej mjukas inte upp.
-
 **Plan före kod bara för större ändringar:** nytt beteende, flera lager, datamodell eller ett
 vägval → plan i ett issue och Mats ok ("kör" eller `plan-godkänd`). Små fixar och dokument går
 direkt till PR med raden `Liten ändring: <varför>`, och tråden mergar när CI är grön. Osäker →
@@ -48,8 +44,7 @@ större. Skill `android:arbetsregler` är enda källan.
 ## Arbetsflöde och modellval
 
 Issue till PR följer skill `android:arbetsflode` (stommen) och `android:implement-issue`; basgren
-`main`. Modellval för sessionen och varje agent: skill `android:ai-model-choice` (enda källan) –
-Opus 5.5 som standard, Fable 5.2 bara med skäl och medium eller high effort.
+`main`. Modellval för sessionen och varje agent: skill `android:ai-model-choice` (enda källan).
 
 ## Bygg & test
 
