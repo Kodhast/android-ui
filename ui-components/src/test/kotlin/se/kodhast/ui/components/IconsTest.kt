@@ -71,7 +71,7 @@ class IconsTest {
         appendLine("""    android:viewportHeight="24">""")
         paths(icon).forEach { (d, solid) ->
             appendLine("    <path")
-            appendLine("""        android:pathData="$d"""")
+            appendLine("""        android:pathData="${androidPath(d)}"""")
             appendLine("""        android:fillColor="${if (filled || solid) "#FF000000" else "#00000000"}"""")
             if (solid) {
                 appendLine("""        android:strokeWidth="0" />""")
@@ -147,10 +147,34 @@ class IconsTest {
             "v${f(-(h - 2 * ry))}a${f(rx)} ${f(ry)} 0 0 1 ${f(rx)} ${f(-ry)}z"
     }
 
+    /**
+     * Stigen som Androids egen vektortolk läser den: SVG tillåter bågflaggor utan mellanrum (`a6 6 0 01-8.943 0`), men
+     * plattformens `PathParser` – den som ritar notisernas ikoner, till skillnad från Compose – läser `01` som ett tal, får
+     * sex värden i stället för sju och ritar ingenting. Bågarnas värden skrivs därför ut med mellanrum, en flagga per siffra.
+     * Spriten för webben behåller Lucides original.
+     */
+    private fun androidPath(d: String): String = ARC.replace(d) { m -> m.groupValues[1] + arcValues(m.groupValues[2]).joinToString(" ") }
+
+    /** Värdena efter ett `a`/`A`: grupper om sju, där fjärde och femte är flaggor på en siffra var. */
+    private fun arcValues(s: String): List<String> {
+        val values = mutableListOf<String>()
+        var i = 0
+        while (true) {
+            while (i < s.length && (s[i].isWhitespace() || s[i] == ',')) i++
+            if (i >= s.length) return values
+            val value = if (values.size % 7 in 3..4) s.substring(i, i + 1) else checkNotNull(NUMBER.find(s, i)?.takeIf { it.range.first == i }) { "Ogiltig båge: $s" }.value
+            values += value
+            i += value.length
+        }
+    }
+
     private fun f(v: Double): String = if (v == Math.rint(v)) v.toLong().toString() else v.toString()
 
     companion object {
         const val LUCIDE_VERSION = "1.84.0"
+
+        private val ARC = Regex("([aA])([^a-zA-Z]*)")
+        private val NUMBER = Regex("[+-]?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?")
 
         /** Bibliotekets namn (utan `ic_`) → Lucide-ikonen eller `kodhast/<namn>` (egen). Sorterad efter namn. */
         val ICONS: Map<String, String> = sortedMapOf(
