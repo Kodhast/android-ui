@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.9.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.9.1 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.9.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.9.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.9.1")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.9.1")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -667,6 +667,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.9.1 | Ikonerna går att rita för Android självt: sex ikoner (`book`, `cloud_upload`, `eco`, `mood`, `route`, `unarchive`) hade bågflaggor utan mellanrum (`a6 6 0 01-8.943 0`), som plattformens `VectorDrawable` inte läser – Compose ritade dem, men en notis med `ic_mood` visades aldrig (Dagbokens måendepåminnelser). `IconsTest` skriver nu bågarnas värden med mellanrum (samma form, bara mellanrum ändrade i fler ikoner), och nya `IconsPlatformTest` ritar varje ikon som `VectorDrawable`. Omtagna `IconCatalog_alla` (några pixlar i `book` och `eco`, som Compose tidigare läste annorlunda) |
 | 5.9.0 | `AppSegmentedChoice(compact = true)`: mindre luft i segmenten och ingen bock, så att sex korta val (Fonders perioder 1 mån … Allt) får plats på en rad på 296 dp; standard `false` bevarar dagens utseende. Rubrikraden i `Foldout`/`CollapsibleHeader` klipper inte längre sitt innehåll efter radens rundade hörn – bara tryckets ripple följer hörnet – så att en rubrik som börjar i hörnet (Fonders "1. Byt till …") inte kapas. `ItemRow`/`ItemRowText(subtitleHighlight = TextHighlight(range, color))`: en del av undertexten i en egen färg (Fonders säljresultat i Händelser i vinstens eller förlustens färg); en avklarad rad får ingen. Nya skärmdumpar `AppSegmentedChoice_kompakt` och `ItemRow_undertextfarg`; omtagna `Foldout_*` (en pixel i rubrikens hörn) |
 | 5.8.1 | `MoreChip`: `modifier` läggs på chipet igen i stället för på rutan runt chip och meny, så att appens tillstånd (Dagbokens "Loggas bara idag" en tidigare dag) läses på chipet av TalkBack |
 | 5.8.0 | Ny `MoreChip` (Dagboken #483): "Fler (N)"-chipet med meny sist i en chipsrad, flyttat ur Dagbokens vid behov-kort så att symptomkortets "Fler symptom (N)" blir samma komponent. Nya skärmdumpar `MoreChip_chipsrad` och `MoreChip_meny` |
