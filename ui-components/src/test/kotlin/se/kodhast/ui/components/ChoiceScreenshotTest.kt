@@ -48,6 +48,16 @@ class ChoiceScreenshotTest {
     }
 
     @Test
+    fun `AppFilterChip - dämpat värde`() = captureLightAndDark("AppFilterChip_dampat_varde") {
+        SampleSheet {
+            ChipRow {
+                AppFilterChip("Nezeril 0,5 mg/ml", selected = false, onClick = {}, value = "7/10", valueMuted = true, valueDescription = "dag 7 av 10 i rad")
+                AppFilterChip("Alvedon 500 mg", selected = false, onClick = {})
+            }
+        }
+    }
+
+    @Test
     fun `AppFilterChip - värde, framhävt och väntande`() = captureLightAndDark("AppFilterChip_varde_vantande") {
         SampleSheet {
             ChipRow {

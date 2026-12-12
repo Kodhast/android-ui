@@ -94,6 +94,13 @@ class ChoiceBehaviorTest {
     }
 
     @Test
+    fun `ett dämpat värde visas efter etiketten och läses med sin beskrivning`() {
+        show { AppFilterChip("Nezeril", selected = false, onClick = {}, value = "7/10", valueMuted = true, valueDescription = "dag 7 av 10 i rad") }
+        rule.onNodeWithText("7/10", useUnmergedTree = true).assertDoesNotExist()
+        rule.onNodeWithText("Nezeril").assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("dag 7 av 10 i rad")))
+    }
+
+    @Test
     fun `det väntande filterchipet läser beskrivningen i stället för tilläggstexten och går att trycka på`() {
         var clicks = 0
         show { AppFilterChip("Ipren 400 mg", selected = false, onClick = { clicks++ }, pending = ChipPending(R.drawable.ic_clock, "från 15:40", "för tidigt, nästa dos från 15:40")) }
