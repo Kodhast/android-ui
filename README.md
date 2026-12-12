@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.9.1 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.10.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.9.1")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.9.1")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.10.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.10.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -500,7 +500,7 @@ inte använder ramen rätt.
 | `AppCalendar` | Månadskalendern: `month`, `onMonthChange`, `marked` (punkt), `selectedDate` (fylld primärfärg i `shapes.row`), `onDateClick`, `today` (punkt i `secondary` med ring i `progressDone.outline`), `dimFuture` (framtiden nedtonad och ovalbar, pilen till nästa månad stängd). TalkBack läser datum, "idag" och "har poster". `DayMarkerDot` och `dayDescription` är samma markering och uppläsning för en datumremsa | Flyttad från Dagbokens `DagbokenCalendar` och `DayMarker` (#68); ser ut som förut, men med `dimFuture` stängs nu också pilen till månaden efter idag |
 | `AppCard` | Kortet: `tone`, `contentColor` (standard `null`: ärver omgivande `LocalContentColor`; Dagboken `onSurface`), `onClick` (hela kortet en nod) och `onLongClick`/`onLongClickLabel` (långtryck på samma nod, samma tryckeffekt). Appens kortstil `AppCardStyle(border, padding, segmentGap, contentSpacing)` med `LocalAppCardStyle` (eller `style`); ett tonat kort har ingen kontur | ReseApotekets `ApotekCard` heter nu `AppCard`. Fonder: kontur 1 dp `outlineVariant`, `padding = Spacing.l`, `contentSpacing = 0.dp`; Filled/Error är Fonders egna toner |
 | `AppDivider` | Avdelare mellan rader i ett kort | – |
-| `AppFilterChip` | Filterchip; `icon`, `onLongClick`, `value` (värde efter etiketten), `emphasized` (det aktiva bland flera valda), `pending` (`ChipPending`: väntande läge, tonat med streckad kant, ikon och tilläggstext) | `chipColors()` är publik för egna chips |
+| `AppFilterChip` | Filterchip; `icon`, `onLongClick`, `value` (värde efter etiketten; `valueMuted` tonar ner det till en grå räknare, `valueDescription` är TalkBack-texten), `emphasized` (det aktiva bland flera valda), `pending` (`ChipPending`: väntande läge, tonat med streckad kant, ikon och tilläggstext) | `chipColors()` är publik för egna chips |
 | `AppFloatingToolbar` | Toppnivånavigeringen: flytande flikar; `action` (`ToolbarAction`, huvudknapp i `secondary` till höger – Dagboken; med `menu: List<AppMenuItem>` fäller knappen ut en meny och läses "Hopfälld"/"Utfälld" – Fonders plusknapp), `style: ToolbarStyle`, `actionMenu: ActionMenuStyle` och `actionColor: ActionColor` (huvudknappens färg, `Secondary` eller `Tertiary`; standard ur `AppBrandStyle`; se Sidfoten), `ToolbarItem.badgeCount` (märke med antal i `secondary` på en ovald flik, läses "Beslut, 3 nya" – Fonder). `LocalBottomClearance`, `FloatingToolbarClearance`, `NoBottomClearance` | – |
 | `AppUpdateNotice` / `LocalAppUpdate` / `rememberAppUpdate` | Ny version finns (#125): `rememberAppUpdate(UpdateChecker(owner, repo, BuildConfig.VERSION_NAME))` frågar GitHubs `releases/latest` vid start och i förgrunden (högst en gång i timmen; `null` = debug, frågar aldrig). Appen sätter `LocalAppUpdate provides AppUpdateNotice(update, onOpen = Om-vyn)` runt `AppNavHost`; då får `AppHeader` en prick efter versionen (namnet öppnar Om-vyn), Om-raden i `AccountMenu` undertexten, `AboutCard` Hämta och `AppNavHost` snackbaren "Ny version X finns · Hämta" en gång per version (`AppUpdateSnackbar`, #142). `UpdateChecker`, `AppUpdate` och `isNewerVersion` ligger i `ui-common` | Ny (#125) |
 | `AppHeader` | Kodhäst-sidhuvudet på en flik (se Sidhuvudet): `title`, `scrollBehavior`, `subtitle`, `syncing` (`LocalTopBarSyncing`), `identity` (`LocalAppIdentity`, med valfri `version`), `update` (`LocalAppUpdate`: prick efter versionen, namnet öppnar Om-vyn), `status`, `account` (`LocalTopBarAccount`), `actions`, `titleModifier`; taggen `APP_HEADER_TAG` | Ny (#42); ramarnas flikläge med `LocalAppIdentity` |
@@ -667,6 +667,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.10.0 | `AppFilterChip` får `valueMuted` (värdet i grå, vanlig vikt – en diskret räknare som Dagbokens "7/10" för dagar i rad) och `valueDescription` (läses av TalkBack i stället för värdet). Standardvärdena bevarar dagens utseende. Ny skärmdump `AppFilterChip_dampat_varde` |
 | 5.9.1 | Ikonerna går att rita för Android självt: sex ikoner (`book`, `cloud_upload`, `eco`, `mood`, `route`, `unarchive`) hade bågflaggor utan mellanrum (`a6 6 0 01-8.943 0`), som plattformens `VectorDrawable` inte läser – Compose ritade dem, men en notis med `ic_mood` visades aldrig (Dagbokens måendepåminnelser). `IconsTest` skriver nu bågarnas värden med mellanrum (samma form, bara mellanrum ändrade i fler ikoner), och nya `IconsPlatformTest` ritar varje ikon som `VectorDrawable`. Omtagna `IconCatalog_alla` (några pixlar i `book` och `eco`, som Compose tidigare läste annorlunda) |
 | 5.9.0 | `AppSegmentedChoice(compact = true)`: mindre luft i segmenten och ingen bock, så att sex korta val (Fonders perioder 1 mån … Allt) får plats på en rad på 296 dp; standard `false` bevarar dagens utseende. Rubrikraden i `Foldout`/`CollapsibleHeader` klipper inte längre sitt innehåll efter radens rundade hörn – bara tryckets ripple följer hörnet – så att en rubrik som börjar i hörnet (Fonders "1. Byt till …") inte kapas. `ItemRow`/`ItemRowText(subtitleHighlight = TextHighlight(range, color))`: en del av undertexten i en egen färg (Fonders säljresultat i Händelser i vinstens eller förlustens färg); en avklarad rad får ingen. Nya skärmdumpar `AppSegmentedChoice_kompakt` och `ItemRow_undertextfarg`; omtagna `Foldout_*` (en pixel i rubrikens hörn) |
 | 5.8.1 | `MoreChip`: `modifier` läggs på chipet igen i stället för på rutan runt chip och meny, så att appens tillstånd (Dagbokens "Loggas bara idag" en tidigare dag) läses på chipet av TalkBack |

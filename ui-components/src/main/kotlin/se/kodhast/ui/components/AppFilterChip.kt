@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,7 +54,9 @@ data class ChipPending(@param:DrawableRes val icon: Int, val text: String, val d
  * (t.ex. en meny) och TalkBack erbjuder det som åtgärd med [onLongClickLabel]; tryck är fortfarande
  * [onClick]. Långtrycket fungerar också när chipet är inaktivt ([enabled] = false).
  *
- * [value] står efter etiketten (t.ex. styrkan "4" i "Huvudvärk 4") och läses som en egen del av TalkBack.
+ * [value] står efter etiketten (t.ex. styrkan "4" i "Huvudvärk 4") och läses som en egen del av TalkBack – som
+ * [valueDescription] när den är satt (t.ex. "dag 7 av 10 i rad" för "7/10"). [valueMuted] tonar ner värdet till en diskret
+ * grå räknare i undertextens stil.
  * [emphasized] är det aktiva bland flera valda: fylld primärfärg i stället för `primaryContainer`.
  * [pending] ger det väntande läget ([ChipPending]). [leading] är ett eget ledande element (t.ex. en persons avatar) som
  * står kvar också när chipet är valt, i stället för bocken och [icon]. Standardvärdena bevarar det vanliga chipet.
@@ -75,7 +78,9 @@ fun AppFilterChip(
     value: String? = null,
     emphasized: Boolean = false,
     pending: ChipPending? = null,
-    leading: (@Composable () -> Unit)? = null
+    leading: (@Composable () -> Unit)? = null,
+    valueMuted: Boolean = false,
+    valueDescription: String? = null
 ) {
     val leadingIcon = if (selected) R.drawable.ic_check else pending?.icon ?: icon
     val dashColor = MaterialTheme.colorScheme.outline
@@ -94,7 +99,14 @@ fun AppFilterChip(
                     // Etiketten tar bara det utrymme som blir över, på en rad: ett långt namn kortas med ellips
                     // i stället för att trycka ihop värdet eller tilläggstexten och göra chipet högre.
                     Text(label, style = AppTheme.typography.pill, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    value?.let { Text(it, style = AppTheme.typography.pill, maxLines = 1, softWrap = false) }
+                    value?.let {
+                        val described = valueDescription?.let { text -> Modifier.clearAndSetSemantics { contentDescription = text } } ?: Modifier
+                        if (valueMuted) {
+                            Text(it, style = AppTheme.typography.itemSubtitle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false, modifier = described)
+                        } else {
+                            Text(it, style = AppTheme.typography.pill, maxLines = 1, softWrap = false, modifier = described)
+                        }
+                    }
                     // Den synliga tilläggstexten ersätts för TalkBack av den fullständiga beskrivningen.
                     pending?.let { Text(it.text, style = AppTheme.typography.pill, maxLines = 1, softWrap = false, modifier = Modifier.clearAndSetSemantics { }) }
                 }
