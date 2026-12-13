@@ -14,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -23,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import se.kodhast.ui.components.testing.TestPalette
 import se.kodhast.ui.components.testing.TestTheme
 import se.kodhast.ui.theme.Tone
+import se.kodhast.ui.theme.ToneColors
 
 /** Röstknappen (#138): menyn, rösten, att ta bort den, TalkBack-texterna, färgerna och ögonens hopp. */
 @RunWith(RobolectricTestRunner::class)
@@ -118,12 +120,13 @@ class VoteBehaviorTest {
     }
 
     @Test
-    fun `färgerna kommer ur temat med reserv när appen saknar positiv och negativ ton`() {
+    fun `färgerna kommer ur temat med reserv när appen saknar positiv och negativ ton, och mitten är grå`() {
         lateinit var colors: VoteColors
         rule.setContent { TestTheme { colors = VoteColors.default() } }
         val primary = TestPalette.lightExtended.tones.getValue(Tone.Primary)
         assertEquals(primary, colors.up)
-        assertEquals(primary, colors.neutral)
+        assertEquals(ToneColors(TestPalette.light.outlineVariant, TestPalette.light.onSurfaceVariant), colors.neutral)
+        assertNotEquals(colors.up, colors.neutral, "mitten får inte se ut som den positiva (#153)")
         assertEquals(TestPalette.light.errorContainer, colors.down.container)
         assertEquals(TestPalette.light.onErrorContainer, colors.down.content)
     }

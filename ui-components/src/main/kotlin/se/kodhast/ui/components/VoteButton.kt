@@ -54,7 +54,9 @@ data class VoteLabels(val up: String, val neutral: String, val down: String) {
 
 /**
  * Rösternas plattor och ansikten. Standard ([default]): positiv i temats `Tone.Positive` (annars primärtonen),
- * mitten i primärtonen och negativ i `Tone.Negative` (annars `errorContainer`/`onErrorContainer`).
+ * mitten neutral grå (`outlineVariant`/`onSurfaceVariant`) och negativ i `Tone.Negative` (annars
+ * `errorContainer`/`onErrorContainer`). Mitten är grå och inte primärtonen, så att den inte läses som den positiva
+ * (#153); `surfaceVariant` är för ljus för att plattan ska synas.
  */
 @Immutable
 data class VoteColors(val up: ToneColors, val neutral: ToneColors, val down: ToneColors) {
@@ -71,7 +73,7 @@ data class VoteColors(val up: ToneColors, val neutral: ToneColors, val down: Ton
             val scheme = MaterialTheme.colorScheme
             return VoteColors(
                 up = AppTheme.tone(Tone.Positive),
-                neutral = AppTheme.tone(Tone.Primary),
+                neutral = ToneColors(scheme.outlineVariant, scheme.onSurfaceVariant),
                 down = tones[Tone.Negative] ?: ToneColors(scheme.errorContainer, scheme.onErrorContainer)
             )
         }

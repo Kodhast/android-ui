@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.10.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.11.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.10.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.10.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.11.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.11.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -604,7 +604,7 @@ inte använder ramen rätt.
 | `UndoSnackbar` | "Arkiverad – Ångra" för `UndoRequest`; `format`, `onRequestDismissed` | – |
 | `ValueRow` | Etikett till vänster, värde till höger med tabulära siffror: `value` (`String` eller `AnnotatedString` med egna färger), `supportingLabel`/`supportingValue` (dämpade rader under), `valueColor` eller `valueTone`, `muted` (hela raden dämpad), `valueMuted` (bara värdet, t.ex. "Hämtar …"), `valueStyle` (standard `typography.body`). Läses som en enhet; en lång etikett klipps efter två rader så att värdet syns | Fonders `PeriodRow` utan domänen (#85): kr/%-formateringen och vinst/förlust-färgen stannar i Fonder |
 | `ValueTile` | Ett beräknat värde i en tonad ruta: `label`, `value` i stor stil, `supporting` (förklaringen), `tone` (standard `Tone.Primary`); läses som en enhet och upp igen när värdet ändras | ReseApotekets `PackingPreview` (#75), som skickar `Tone.Blue` |
-| `VoteButton` | Den gemensamma röstknappen med tre val (#138, ansiktena K1): `vote: Vote?` (`Up`/`Neutral`/`Down`, `null` = inte röstat), `onVote`, `contentDescription` (appens fråga, t.ex. "Hur var X?"), `labels: VoteLabels` (appens ord, t.ex. Ny favorit/Ok/Aldrig mer eller Ja/Kanske/Nej; läses som läget, utan röst "Inte röstat"), `colors: VoteColors` (standard `VoteColors.default()`: positiv `Tone.Positive`, mitten `Tone.Primary`, negativ `Tone.Negative`, med reserv primärtonen respektive `errorContainer`). Utan röst Kodhästs två prickar i `primary`, annars ansiktet på en platta (`shapes.voteTile`, hörnen en fjärdedel av sidan) i röstens behållarfärg. Ett tryck öppnar alltid en vågrät meny med de tre ansiktena, den valda med ring; ett val röstar och stänger, den valda igen tar bort rösten, tryck utanför och bakåt stänger utan ändring. Ögonen hoppar en gång när rösten blir en ny (stilla med "Ta bort animationer") | Ny (5.5.0); ersätter VeckansMats och Husjakts egna röstknappar |
+| `VoteButton` | Den gemensamma röstknappen med tre val (#138, ansiktena K1): `vote: Vote?` (`Up`/`Neutral`/`Down`, `null` = inte röstat), `onVote`, `contentDescription` (appens fråga, t.ex. "Hur var X?"), `labels: VoteLabels` (appens ord, t.ex. Ny favorit/Ok/Aldrig mer eller Ja/Kanske/Nej; läses som läget, utan röst "Inte röstat"), `colors: VoteColors` (standard `VoteColors.default()`: positiv `Tone.Positive`, mitten neutral grå `outlineVariant`/`onSurfaceVariant`, negativ `Tone.Negative`, med reserv primärtonen respektive `errorContainer`). Utan röst Kodhästs två prickar i `primary`, annars ansiktet på en platta (`shapes.voteTile`, hörnen en fjärdedel av sidan) i röstens behållarfärg. Ett tryck öppnar alltid en vågrät meny med de tre ansiktena, den valda med ring; ett val röstar och stänger, den valda igen tar bort rösten, tryck utanför och bakåt stänger utan ändring. Ögonen hoppar en gång när rösten blir en ny (stilla med "Ta bort animationer") | Ny (5.5.0); mitten grå (5.11.0); ersätter VeckansMats och Husjakts egna röstknappar |
 | `VoteMark` | Bara rösten som ett litet ansikte på sin platta (20 dp), för listor och "vem tyckte vad": `vote`, `label` (TalkBack; `null` = dekor), `colors` som `VoteButton` | Ny (5.5.0) |
 
 **Modifierare:** `Modifier.longPress(label, onLongPress, haptic = false, semantics = LongPressSemantics.LongClick)` –
@@ -667,6 +667,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.11.0 | Röstknappens mitten (`Vote.Neutral`) är som standard neutral grå, platta `outlineVariant` och ansikte `onSurfaceVariant`, i stället för primärtonen (#153). Med primärtonen såg mitten ut som den positiva (Husjakts Kanske som Ja); `surfaceVariant` var för ljus för att plattan skulle synas. Egna färger via `colors` som förut. Ingen app använder `VoteButton` på Android än. Omtagna: `VoteButton_lagen`, `VoteButton_meny`, `VoteMark_lagen` |
 | 5.10.0 | `AppFilterChip` får `valueMuted` (värdet i grå, vanlig vikt – en diskret räknare som Dagbokens "7/10" för dagar i rad) och `valueDescription` (läses av TalkBack i stället för värdet). Standardvärdena bevarar dagens utseende. Ny skärmdump `AppFilterChip_dampat_varde` |
 | 5.9.1 | Ikonerna går att rita för Android självt: sex ikoner (`book`, `cloud_upload`, `eco`, `mood`, `route`, `unarchive`) hade bågflaggor utan mellanrum (`a6 6 0 01-8.943 0`), som plattformens `VectorDrawable` inte läser – Compose ritade dem, men en notis med `ic_mood` visades aldrig (Dagbokens måendepåminnelser). `IconsTest` skriver nu bågarnas värden med mellanrum (samma form, bara mellanrum ändrade i fler ikoner), och nya `IconsPlatformTest` ritar varje ikon som `VectorDrawable`. Omtagna `IconCatalog_alla` (några pixlar i `book` och `eco`, som Compose tidigare läste annorlunda) |
 | 5.9.0 | `AppSegmentedChoice(compact = true)`: mindre luft i segmenten och ingen bock, så att sex korta val (Fonders perioder 1 mån … Allt) får plats på en rad på 296 dp; standard `false` bevarar dagens utseende. Rubrikraden i `Foldout`/`CollapsibleHeader` klipper inte längre sitt innehåll efter radens rundade hörn – bara tryckets ripple följer hörnet – så att en rubrik som börjar i hörnet (Fonders "1. Byt till …") inte kapas. `ItemRow`/`ItemRowText(subtitleHighlight = TextHighlight(range, color))`: en del av undertexten i en egen färg (Fonders säljresultat i Händelser i vinstens eller förlustens färg); en avklarad rad får ingen. Nya skärmdumpar `AppSegmentedChoice_kompakt` och `ItemRow_undertextfarg`; omtagna `Foldout_*` (en pixel i rubrikens hörn) |
