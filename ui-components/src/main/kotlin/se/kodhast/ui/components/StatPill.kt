@@ -63,7 +63,7 @@ fun StatPill(
     ) {
         Icon(painterResource(icon), contentDescription = null, tint = colors.content, modifier = Modifier.size(IconSize.row))
         Column(if (action != null) Modifier.weight(1f) else Modifier) {
-            Text(value, style = AppTheme.typography.quantity, color = colors.content, maxLines = 1)
+            Text(value, style = AppTheme.typography.quantity, color = colors.content, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(label, style = AppTheme.typography.itemSubtitle, color = colors.content, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (action != null) Text(action, style = AppTheme.typography.button, color = colors.content, maxLines = 1)

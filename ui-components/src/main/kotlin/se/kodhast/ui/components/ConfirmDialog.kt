@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,7 +22,8 @@ import se.kodhast.ui.theme.Spacing
  * aldrig med svep. [onDecline] är nej-knappen när den betyder något annat än att stänga (t.ex. "Behåll
  * listan"); tryck utanför är alltid [onDismiss]. Med [dismissLabel] = `null` visas bara en knapp – för ett
  * meddelande som bara ska läsas ([NoteIndicator]). [content] står under texten – ett fält som frågan
- * behöver (t.ex. ett slutdatum); `null` (standard) = bara texten.
+ * behöver (t.ex. ett slutdatum); `null` (standard) = bara texten. Texten och [content] rullar när de inte får
+ * plats (långt meddelande, liten skärm, stor textstorlek); knapparna står kvar.
  *
  * **Bredden med [content]**: i stället för plattformens fönsterbredd fyller dialogen skärmen minus
  * `Spacing.xl` på var sida, högst 560 dp (M3:s tak). Ett textfält i ett fönster med plattformens
@@ -49,14 +52,11 @@ fun ConfirmDialog(
         dismissButton = dismissLabel?.let { { AppButton(it, onDecline, variant = ButtonVariant.Text) } },
         title = { Text(title, style = AppTheme.typography.headline) },
         text = {
-            val text = @Composable { Text(message, style = AppTheme.typography.body, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            if (content == null) {
-                text()
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
-                    text()
-                    content()
-                }
+            // Material 3:s AlertDialog rullar inte texten själv: ett långt meddelande (eller stor textstorlek) klipps
+            // annars nedtill. Ytan rullar, knapparna står kvar.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
+                Text(message, style = AppTheme.typography.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                content?.invoke(this)
             }
         },
         shape = AppTheme.shapes.card,

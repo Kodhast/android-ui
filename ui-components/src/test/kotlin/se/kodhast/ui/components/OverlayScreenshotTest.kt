@@ -22,6 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import se.kodhast.ui.components.testing.Blue
 import se.kodhast.ui.components.testing.SampleSheet
 import se.kodhast.ui.components.testing.captureLightAndDark
@@ -261,6 +262,21 @@ class OverlayScreenshotTest {
         }
     }
 
+    /** Ett meddelande som inte får plats på en liten skärm: texten rullar, knapparna står kvar (#155). */
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-xxhdpi")
+    fun `ConfirmDialog - långt meddelande rullar`() = rule.captureScreenLightAndDark("ConfirmDialog_lang_text") {
+        Background {
+            ConfirmDialog(
+                "Avsluta perioden?",
+                (1..LONG_MESSAGE_SENTENCES).joinToString(" ") { "Posterna i perioden står kvar och syns under Visa avslutade." },
+                "Avsluta",
+                {},
+                {}
+            )
+        }
+    }
+
     @Test
     fun `ConfirmDialog - bara att läsa`() = rule.captureScreenLightAndDark("ConfirmDialog_las") {
         Background { ConfirmDialog("Levaxin", "Tas på fastande mage.", "Stäng", {}, {}, dismissLabel = null) }
@@ -295,5 +311,6 @@ class OverlayScreenshotTest {
     private companion object {
         val TABS = listOf(ToolbarItem("Resor", R.drawable.ic_box), ToolbarItem("Idag", R.drawable.ic_clock), ToolbarItem("Lägg till", R.drawable.ic_add))
         const val SWIPE_PX = 1500f
+        const val LONG_MESSAGE_SENTENCES = 12
     }
 }
