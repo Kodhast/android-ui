@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -136,6 +137,7 @@ import se.kodhast.ui.components.PickerField
 import se.kodhast.ui.components.PillRow
 import se.kodhast.ui.components.QuantityStepper
 import se.kodhast.ui.components.R as ComponentsR
+import se.kodhast.ui.components.RadioRow
 import se.kodhast.ui.components.ReminderTimeRow
 import se.kodhast.ui.components.SectionFoldout
 import se.kodhast.ui.components.SectionHeader
@@ -276,6 +278,18 @@ private fun Rows() {
         AppDivider()
         SwitchRow("Påminnelser", on, { on = it }, subtitle = "3 tider om dagen", icon = ComponentsR.drawable.ic_bell)
         SwitchRow("Dags att packa", on, { on = it }, subtitle = "3 dagar före · 18:00", onClick = {})
+    }
+    GroupLabel("RadioRow – ett val med eget värde per rad")
+    var reference by remember { mutableIntStateOf(0) }
+    AppCard {
+        Column(Modifier.selectableGroup()) {
+            REFERENCES.forEachIndexed { index, (name, value) ->
+                RadioRow(selected = reference == index, onClick = { reference = index }, description = "$name, $value", enabled = index < REFERENCES.lastIndex) {
+                    Text(name, Modifier.weight(1f), style = AppTheme.typography.itemTitle)
+                    Text(value, style = AppTheme.typography.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
     }
     GroupLabel("DepartingItems · nod – bocka av, raden glider till Visa tagna")
     var taken by remember { mutableStateOf(emptySet<String>()) }
@@ -849,6 +863,7 @@ private val ADD_MENU = listOf(
 )
 
 private val FORMS = listOf("Tablett", "Kapsel", "Flytande", "Inhalator")
+private val REFERENCES = listOf("Global Indexfond A" to "+8,6 %", "Sverige Småbolag" to "+4,1 %", "Räntefond Kort" to "Ingen historik")
 private val FUNDS = listOf("Global Indexfond A", "Sverige Småbolag", "Räntefond Kort")
 private const val WAIT_MILLIS = 2_000L
 private val SAMPLE_DATE = LocalDate(2026, 10, 2)

@@ -1,7 +1,10 @@
 package se.kodhast.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,8 +16,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -31,10 +36,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import se.kodhast.ui.components.testing.Blue
 import se.kodhast.ui.components.testing.TestTheme
+import se.kodhast.ui.components.testing.assertSameColor
+import se.kodhast.ui.components.testing.pixelAtEnd
 import se.kodhast.ui.theme.Spacing
 import se.kodhast.ui.theme.Tone
 
-/** Listraderna: ItemRow, CheckRow, SwitchRow, PausableRow, förslagsfältet och anteckningsikonen. */
+/** Listraderna: ItemRow, CheckRow, SwitchRow, RadioRow, PausableRow, förslagsfältet och anteckningsikonen. */
 @RunWith(RobolectricTestRunner::class)
 class RowBehaviorTest {
 
@@ -201,6 +208,48 @@ class RowBehaviorTest {
     }
 
     @Test
+    fun `radioraden är en nod med rollen radioknapp och beskrivningen, och ett tryck väljer`() {
+        var clicks = 0
+        show {
+            Column(Modifier.selectableGroup()) {
+                RadioRow(selected = true, onClick = {}, description = "Global Index, +8,6 %") { Text("Global Index") }
+                RadioRow(selected = false, onClick = { clicks++ }, description = "Sverige Småbolag, +4,1 %") { Text("Sverige Småbolag") }
+            }
+        }
+        // Innehållets text är ingen egen nod: raden läses som en enhet.
+        rule.onNodeWithText("Global Index").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Global Index, +8,6 %").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).assertIsSelected()
+        rule.onNodeWithContentDescription("Sverige Småbolag, +4,1 %").assertIsNotSelected().performClick()
+        assertEquals(1, clicks)
+    }
+
+    @Test
+    fun `en inaktiv radiorad syns men går inte att välja`() {
+        var clicks = 0
+        show { RadioRow(selected = false, onClick = { clicks++ }, description = "Räntefond, ingen historik", enabled = false) { Text("Räntefond") } }
+        rule.onNodeWithContentDescription("Räntefond, ingen historik").assertIsDisplayed().assertIsNotEnabled().performClick()
+        assertEquals(0, clicks)
+    }
+
+    @Test
+    fun `den valda radioraden tonas i secondaryContainer, den ovalda inte`() {
+        var tone = Color.Unspecified
+        var background = Color.Unspecified
+        rule.setContent {
+            TestTheme {
+                tone = MaterialTheme.colorScheme.secondaryContainer
+                background = MaterialTheme.colorScheme.background
+                Column(Modifier.background(background)) {
+                    RadioRow(selected = true, onClick = {}, description = "vald") { Text("A") }
+                    RadioRow(selected = false, onClick = {}, description = "ovald") { Text("B") }
+                }
+            }
+        }
+        assertSameColor(tone, rule.onNodeWithContentDescription("vald").pixelAtEnd(rule.density, EDGE))
+        assertSameColor(background, rule.onNodeWithContentDescription("ovald").pixelAtEnd(rule.density, EDGE))
+    }
+
+    @Test
     fun `en pausad rad säger Pausat och att den inte räknas med, en aktiv visar typen`() {
         var opened = 0
         show {
@@ -272,5 +321,8 @@ class RowBehaviorTest {
     private companion object {
         const val LONG_TITLE = "Hydrokortison 1 % kräm för eksem och myggbett på armar och ben under resan"
         val NARROW = 220.dp
+
+        /** Innanför radens högerkant, i luften efter innehållet: där syns bara radens bakgrund. */
+        val EDGE = 4.dp
     }
 }

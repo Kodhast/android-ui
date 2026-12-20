@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.12.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.13.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.12.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.12.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.13.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.13.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -575,6 +575,7 @@ inte använder ramen rätt.
 | `PillRow` | Några `InfoPill` tätt i en rad som inte bryts eller rullar, t.ex. etiketterna sist i en listrad | Flyttad från ReseApoteket (#75, packlistans etiketter) |
 | `PickerField` | Fält som öppnar en väljare; `emptyLabel`, `contentLabel`, `enabled` (`false` låser med värdet synligt), `stateDescription` (läget för TalkBack); TalkBack läser etikett, värde och felet eller `helper` | – |
 | `QuantityStepper` | − värde +; `step`, `valueText`, `buttonSize` (standard `LocalQuantityStepperButtonSize`: `QuantityStepperDefaults.ButtonSize` 44 dp, `TouchTargetButtonSize` 48 dp), `showLabel` (etiketten som text till höger, läses bara en gång) | Dagboken sätter `TouchTargetButtonSize` en gång i sitt tema; `showLabel` är ReseApotekets `LabeledStepper` (#75) |
+| `RadioRow` | Radiorad: radioknappen till vänster och eget innehåll i resten av raden; vald rad tonad i `secondaryContainer` med radens form (`AppTheme.shapes.row`), minst 56 dp. Hela raden är en nod med rollen radioknapp som läser `description`; `enabled = false` visar raden utan att den går att välja. Listan får `Modifier.selectableGroup()` | Flyttad från Fonders `SelectableRow` (#156); hörnet följer kortet (10 dp i kort i stället för Fonders 16) |
 | `ReminderTimeRow` | En påminnelse: namn och klockslag, tryck öppnar `TimePickerPopup`; med `onEnabledChange` en `SwitchRow` med reglaget som egen kontroll, annars en `ItemRow`. Avslagen (`enabled = false`) eller `inactive` tonar texten, inte reglaget | Flyttad från Dagboken (#57) |
 | `SelectField` | Fält med rullgardin: `PickerField` med pil som öppnar en `AppMenuPopup` med `options` (`optionLabel`); `placeholder` utan val, `clearOptionLabel` (ett val överst som ger `null`), `supportingText` (läses av TalkBack), `error`, `enabled = false` låser med valet synligt; TalkBack läser läget "Hopfälld"/"Utfälld" | Flyttad från Fonder (#85), där den var Material 3:s `ExposedDropdownMenuBox` med `OutlinedTextField` |
 | `SectionCard` | Kort med rubrikrad: `AppCard` med `SectionHeader` (`title`, `icon`, `count`, `countTone`) och innehållet under; `tone` tonar kortet och rubriken, `contentColor` som i `AppCard` | Nytt (#76) för Dagbokens tre kort med rubrikrad |
@@ -672,6 +673,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.13.0 | Ny `RadioRow` (#156): Fonders valbara rad (`SelectableRow`) flyttad hit – radioknappen som bild till vänster, eget innehåll, vald rad tonad i `secondaryContainer`, hela raden en nod med rollen radioknapp och `description`, `enabled`. Formen är `AppTheme.shapes.row` (i ett kort 10 dp som de andra raderna; Fonder hade 16 dp). Ny skärmdump `RadioRow_lagen` |
 | 5.12.0 | Lång text på en liten skärm (#155): `ConfirmDialog` rullar texten och `content` när de inte får plats – Material 3:s dialog klippte ett långt meddelande nedtill, utan att det gick att rulla – och knapparna står kvar. `StatPill` kortar ett värde som inte ryms med "…" i stället för att tappa slutet (Dagbokens "7 h 40 min" i två kolumner på 320 dp blev "7 h 40"). Nytt prov `LongTextBehaviorTest`: varje komponent med lång text på 320 × 640 dp vid 100 och 130 %. 200 % provas inte (Mats beslut). Inga befintliga skärmdumpar omtagna; ny `ConfirmDialog_lang_text` |
 | 5.11.0 | Röstknappens mitten (`Vote.Neutral`) är som standard neutral grå, platta `outlineVariant` och ansikte `onSurfaceVariant`, i stället för primärtonen (#153). Med primärtonen såg mitten ut som den positiva (Husjakts Kanske som Ja); `surfaceVariant` var för ljus för att plattan skulle synas. Egna färger via `colors` som förut. Ingen app använder `VoteButton` på Android än. Omtagna: `VoteButton_lagen`, `VoteButton_meny`, `VoteMark_lagen` |
 | 5.10.0 | `AppFilterChip` får `valueMuted` (värdet i grå, vanlig vikt – en diskret räknare som Dagbokens "7/10" för dagar i rad) och `valueDescription` (läses av TalkBack i stället för värdet). Standardvärdena bevarar dagens utseende. Ny skärmdump `AppFilterChip_dampat_varde` |

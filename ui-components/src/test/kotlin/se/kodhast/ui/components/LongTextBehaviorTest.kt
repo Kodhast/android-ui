@@ -117,6 +117,14 @@ class LongTextBehaviorTest {
                 CheckRow(LONG, false, {}, subtitle = "08:00", note = LONG, onClick = {}, menu = listOf(AppMenuItem(LONG, {})), below = { InfoPill(PILL) })
             }
         },
+        "RadioRow" to sheet {
+            AppCard {
+                RadioRow(selected = true, onClick = {}, description = LONG) {
+                    Text(LONG, Modifier.weight(1f), style = AppTheme.typography.itemTitle)
+                    Text("+8,6 %", style = AppTheme.typography.body)
+                }
+            }
+        },
         "SwitchRow" to sheet { AppCard { SwitchRow(LONG, true, {}, subtitle = LONG, icon = R.drawable.ic_bell) } },
         "DepartingItems" to sheet { AppCard { DepartingItems(listOf(LONG, WORD), key = { it }) { CheckRow(it, false, {}, subtitle = LONG) } } },
         "SwipeBackground" to sheet { SwipeBackground(WORD, R.drawable.ic_archive, Modifier.fillMaxWidth().height(ROW_HEIGHT)) },

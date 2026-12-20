@@ -3,10 +3,12 @@ package se.kodhast.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
@@ -45,6 +47,25 @@ class RowScreenshotTest {
                 ItemRow("Nordisk Teknik A", subtitle = gain, subtitleHighlight = TextHighlight(gain.indexOf("vinst")..gain.lastIndex, AppTheme.tone(Tone.Green).content))
                 ItemRow("Europa Index B", subtitle = loss, subtitleHighlight = TextHighlight(loss.indexOf("förlust")..loss.lastIndex, MaterialTheme.colorScheme.error))
             }
+        }
+    }
+
+    /** Fonders referenser i Jämförelsen: vald (tonad), ovald och inaktiv (utan historik), i ett kort. */
+    @Test
+    fun `RadioRow - lägen`() = captureLightAndDark("RadioRow_lagen") {
+        SampleSheet {
+            AppCard {
+                Column(Modifier.selectableGroup()) {
+                    listOf(Triple("Global Index A", "+8,6 %", true), Triple("Sverige Småbolag", "+4,1 %", false), Triple("Räntefond Kort", "Ingen historik", false))
+                        .forEachIndexed { index, (name, value, selected) ->
+                            RadioRow(selected = selected, onClick = {}, description = "$name, $value", enabled = index < 2) {
+                                Text(name, Modifier.weight(1f), style = AppTheme.typography.itemTitle)
+                                Text(value, style = AppTheme.typography.body, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                }
+            }
+            RadioRow(selected = true, onClick = {}, description = "Utanför ett kort") { Text("Utanför ett kort", style = AppTheme.typography.itemTitle) }
         }
     }
 
