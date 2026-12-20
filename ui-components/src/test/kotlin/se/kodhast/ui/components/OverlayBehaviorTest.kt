@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -29,16 +31,21 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.espresso.Espresso
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import se.kodhast.ui.components.testing.TestTheme
 import se.kodhast.ui.components.testing.sampleOffline
 
@@ -245,6 +252,24 @@ class OverlayBehaviorTest {
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp-xxhdpi")
+    fun `ett långt meddelande klipps inte – det rullar och knapparna står kvar`() {
+        val message = (1..LONG_MESSAGE_SENTENCES).joinToString(" ") { "Mening $it i ett långt meddelande som inte får plats." }
+        show { ConfirmDialog("Avsluta perioden?", message, "Avsluta", {}, {}) }
+        val text = rule.onNodeWithText(message)
+        val layouts = mutableListOf<TextLayoutResult>()
+        text.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertFalse(layouts.single().didOverflowHeight, "meddelandet ska få all höjd det behöver, inte klippas")
+        val full = text.fetchSemanticsNode().let { it.positionInRoot.y + it.size.height }
+        assertTrue(text.fetchSemanticsNode().boundsInRoot.bottom < full, "meddelandet ska vara högre än dialogen i provet")
+        rule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, SCROLL_FAR) }
+        val node = text.fetchSemanticsNode()
+        assertEquals(node.positionInRoot.y + node.size.height, node.boundsInRoot.bottom, 1f, "sista raden går att rulla fram")
+        rule.onNodeWithText("Avsluta").assertIsDisplayed()
+        rule.onNodeWithText("Avbryt").assertIsDisplayed()
+    }
+
+    @Test
     fun `nej-knappen kan betyda något annat än att stänga`() {
         var declined = 0
         var dismissedDialog = 0
@@ -448,5 +473,11 @@ class OverlayBehaviorTest {
         const val SCRIM = "Close sheet"
 
         const val SWIPE_PX = 1500f
+
+        /** Så många meningar att meddelandet blir högre än dialogen på en skärm på 320 × 640 dp. */
+        const val LONG_MESSAGE_SENTENCES = 30
+
+        /** Längre än något meddelande – rullar till slutet. */
+        const val SCROLL_FAR = 100_000f
     }
 }

@@ -5,7 +5,7 @@ eventuellt Fonder): ett tema-API och de delade komponenterna, så att samma elem
 beter sig likadant i alla appar och bara finns på ett ställe. Varje app behåller sina egna
 färger och typsnitt och skickar in dem i temat; formerna är samma i alla appar.
 
-**Version:** 5.11.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
+**Version:** 5.12.0 · Material 3 `1.5.0` (Expressive) · Compose BOM `2026.11.01` ·
 Kotlin `2.4.21` · AGP `9.5.2` · compileSdk 37.1 · minSdk 30.
 
 ## Moduler
@@ -40,8 +40,8 @@ dependencyResolutionManagement {
 }
 ```
 
-och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.11.0")` och
-`testImplementation("se.kodhast.ui:ui-testing:5.11.0")`.
+och i versionskatalogen/byggfilen `implementation("se.kodhast.ui:ui-components:5.12.0")` och
+`testImplementation("se.kodhast.ui:ui-testing:5.12.0")`.
 
 - **CI i appen:** `GITHUB_TOKEN` räcker när paketet gett apprepot läsåtkomst
   (paketets inställningar → *Manage Actions access*) och jobbet har `permissions: packages: read`.
@@ -528,7 +528,7 @@ inte använder ramen rätt.
 | `ColorSwatchPicker` | Färgval; `marker` krävs: `SwatchMarker.RingAndCheck(checkColor)` (ReseApoteket) eller `GridRing` (Dagboken) | `marker` saknar standard – bockens färg är appens |
 | `ComponentGallery` | Komponentgalleriet i `ui-navigation` (se Komponentgalleriet): `onBack`, `appSections` (`GallerySection(title, content)`, appens egna sektioner efter bibliotekets) | Ersätter apparnas skal och deras sektioner för bibliotekets komponenter (#56) |
 | `Confetti` | Kort konfettiregn som belöning | `colors` (standard `AppTheme.extendedColors.accents`) |
-| `ConfirmDialog` | Bekräftelse; `destructive`, `onDecline`, `dismissLabel` (`null` = bara en knapp), `content` (fält under texten) | Dagbokens `dismissLabel: String?` och `content` |
+| `ConfirmDialog` | Bekräftelse; `destructive`, `onDecline`, `dismissLabel` (`null` = bara en knapp), `content` (fält under texten). Texten och `content` rullar när de inte får plats, knapparna står kvar | Dagbokens `dismissLabel: String?` och `content` |
 | `DateStrip` | Veckoremsan: veckan som innehåller `week` som sju dagar med veckodag, datum och `DayMarkerDot`; `selectedDate` fylld primärfärg, `datesWithEntries`, `today` (bock när `todayDone`, läses "Klar"), framtiden tonad och ovalbar. Svep byter vecka (`onWeekChange` får måndagen, aldrig en vecka med bara framtida dagar), samma byten som TalkBack-åtgärder | Flyttad från Dagboken (#76) |
 | `DateTimeRow` | Datum och tid för en post på en rad: `DateField` och `TimeField` bredvid varandra; `dateLabel`, `timeLabel` (standard "Datum", "Tid") | Flyttad från Dagboken (#57) |
 | `DateField` | Datumfält (kotlinx `LocalDate`, "lör 19 dec 2026"); `emptyLabel`, `onClear` (✕ "Till …"), `context` för TalkBack | Dagbokens parametrar |
@@ -586,7 +586,7 @@ inte använder ramen rätt.
 | `ShareBar` | En andel av en helhet: `label` och `value` (appens formatering) ovanför `AppProgress`-spåret fyllt till `fraction`; `target` ritar ett målstreck i `targetColor` (standard `secondary`) och med `targetValue` blir texten "52,0 % · mål 45,0 %"; `color` (standard `primary`, en restpost t.ex. `outline`). Läses som en enhet med andelen som framsteg | Fonders `ExposureBar` (#85): spåret har bibliotekets höjd (8 dp, förut 10) och färg (`ExtendedColors.track`) |
 | `SignInScreen` | Inloggningen i hela skärmen: `appIcon`, `appName`, `welcome`, `note`, knappen "Logga in med Google" (`AppButton` med inloggningsikonen), `busy` ("Loggar in …", spärrad), `error` en gång som meddelande ovanför knappen (`onErrorShown`), `onSignIn` | Flyttad från ReseApoteket och Dagboken (#53); RA:s egna `LaunchedEffect` blir `ErrorSnackbar` |
 | `SignOutRow` | "Logga ut" med utloggningsikonen; frågar "Logga ut?" med `ConfirmDialog` innan `onSignOut`. Likadan i alla appar: bara `appName` i texten skiljer, och bekräftelseknappen är en vanlig knapp i appens färger | Flyttad från ReseApoteket och Dagboken (#54); apparnas egna texter och RA:s röda knapp försvinner (1.15.0, Mats beslut) |
-| `StatPill` | Mätvärde: ikon, värde och etikett i en tonad yta, läses som en enhet; `onClick` (knapp, minst 48 dp), `onClickLabel`, `action` (åtgärden sist, kräver `onClick`). `tone` krävs | Flyttad från Dagboken (#57); tonen är appens (Dagboken `Tone.Neutral`) |
+| `StatPill` | Mätvärde: ikon, värde och etikett i en tonad yta, läses som en enhet; ett värde som inte ryms kortas med "…"; `onClick` (knapp, minst 48 dp), `onClickLabel`, `action` (åtgärden sist, kräver `onClick`). `tone` krävs | Flyttad från Dagboken (#57); tonen är appens (Dagboken `Tone.Neutral`) |
 | `StatPillGrid` | Mätvärden (`StatPillItem(icon, value, label)`) som `StatPill` i ett rutnät, `columns` per rad (standard två), alla i `tone`; `rowSpacing` (standard `Spacing.s`); ett ensamt sist tar hela bredden | Flyttad från Dagbokens `PillRows` (#76); Dagboken skickar sektionens avstånd som `rowSpacing` |
 | `StepIndicator` | Stegprickarna under ett formulär i steg: den aktuella fjädrar ut till ett streck i `primary`, de andra i `ExtendedColors.track`. Läses inte | Flyttad från Dagbokens `StepDots` (#76) |
 | `StepNavigation` | Föregående/Nästa och Spara på sista steget för en `PagerState`, i en rad (t.ex. arkets `footer`); `saveEnabled`, `saving`, klart-läget `done` med `doneText` och `doneAnnouncement` (live region) | Flyttad från Dagbokens `StepwiseScreeningNavigation` (#76) |
@@ -633,6 +633,11 @@ varje app sin ikonstil utan parameter.
 Robolectric (SDK 36) kräver JDK 21; koden byggs för Java 17. Skärmdumparna tas med ett testtema
 med ReseApotekets palett (`ui-components/src/test/.../testing/TestTheme.kt`).
 
+`LongTextBehaviorTest` ritar varje komponent i listan ovan med lång text på 320 × 640 dp vid textstorlek
+100 och 130 %: ingen text får klippas av en förälder som inte rullar, och ingen får ta slut på höjden utan
+"…". En ny komponent läggs till i provets fall, eller i dess undantag med skäl; provet håller listorna lika
+med README:s komponentlista.
+
 ## Publicering
 
 Versionen står i `gradle.properties` (`version=`). `.github/workflows/publish.yml` publicerar alla fem
@@ -667,6 +672,7 @@ efter, innan någon app bytt. Byt direkt från 1.x till 3.0.0. Det som bryter, o
 
 | Version | Ändring |
 |---|---|
+| 5.12.0 | Lång text på en liten skärm (#155): `ConfirmDialog` rullar texten och `content` när de inte får plats – Material 3:s dialog klippte ett långt meddelande nedtill, utan att det gick att rulla – och knapparna står kvar. `StatPill` kortar ett värde som inte ryms med "…" i stället för att tappa slutet (Dagbokens "7 h 40 min" i två kolumner på 320 dp blev "7 h 40"). Nytt prov `LongTextBehaviorTest`: varje komponent med lång text på 320 × 640 dp vid 100 och 130 %. 200 % provas inte (Mats beslut). Inga befintliga skärmdumpar omtagna; ny `ConfirmDialog_lang_text` |
 | 5.11.0 | Röstknappens mitten (`Vote.Neutral`) är som standard neutral grå, platta `outlineVariant` och ansikte `onSurfaceVariant`, i stället för primärtonen (#153). Med primärtonen såg mitten ut som den positiva (Husjakts Kanske som Ja); `surfaceVariant` var för ljus för att plattan skulle synas. Egna färger via `colors` som förut. Ingen app använder `VoteButton` på Android än. Omtagna: `VoteButton_lagen`, `VoteButton_meny`, `VoteMark_lagen` |
 | 5.10.0 | `AppFilterChip` får `valueMuted` (värdet i grå, vanlig vikt – en diskret räknare som Dagbokens "7/10" för dagar i rad) och `valueDescription` (läses av TalkBack i stället för värdet). Standardvärdena bevarar dagens utseende. Ny skärmdump `AppFilterChip_dampat_varde` |
 | 5.9.1 | Ikonerna går att rita för Android självt: sex ikoner (`book`, `cloud_upload`, `eco`, `mood`, `route`, `unarchive`) hade bågflaggor utan mellanrum (`a6 6 0 01-8.943 0`), som plattformens `VectorDrawable` inte läser – Compose ritade dem, men en notis med `ic_mood` visades aldrig (Dagbokens måendepåminnelser). `IconsTest` skriver nu bågarnas värden med mellanrum (samma form, bara mellanrum ändrade i fler ikoner), och nya `IconsPlatformTest` ritar varje ikon som `VectorDrawable`. Omtagna `IconCatalog_alla` (några pixlar i `book` och `eco`, som Compose tidigare läste annorlunda) |
